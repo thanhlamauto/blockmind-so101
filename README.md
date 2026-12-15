@@ -12,8 +12,6 @@
 
 ### Take its cube away. It notices, replans, and finishes the tower.
 
-**Zero training data to plan. 50 demonstrations to learn.**
-
 <img src="media/agent.gif" width="100%" alt="The arm builds a tower; someone takes a cube away; the arm replans and finishes">
 
 <img src="media/stats.svg" width="100%" alt="Key results">

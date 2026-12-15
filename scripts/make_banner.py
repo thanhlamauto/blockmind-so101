@@ -36,9 +36,10 @@ def banner():
 <animate attributeName="x1" values="0;-1;0" dur="8s" repeatCount="indefinite"/><animate attributeName="x2" values="1;2;1" dur="8s" repeatCount="indefinite"/></linearGradient></defs>
 <rect width="1200" height="320" rx="18" fill="url(#bg)"/><g stroke="#ffffff" stroke-opacity=".035">{grid}</g>
 <ellipse cx="985" cy="262" rx="215" ry="42" fill="#000" opacity=".28"/>{"".join(out)}
-<text x="70" y="150" {FONT} font-size="92" font-weight="800" letter-spacing="-3" fill="url(#t)">BlockMind</text>
-<text x="74" y="200" {FONT} font-size="25" fill="#c9d1d9">Block stacking with a low-cost SO-101 arm. Plans without data, learns from little.</text>
-<text x="74" y="252" {FONT} font-size="22" font-weight="600" xml:space="preserve">{words}</text></svg>''')
+<text x="70" y="140" {FONT} font-size="92" font-weight="800" letter-spacing="-3" fill="url(#t)">BlockMind</text>
+<text x="74" y="190" {FONT} font-size="25" fill="#c9d1d9">Block stacking with a low-cost SO-101 robot arm</text>
+<text x="74" y="224" {FONT} font-size="21" fill="#8b949e">Plans with zero training data. Learns from 50 demonstrations.</text>
+<text x="74" y="272" {FONT} font-size="22" font-weight="600" xml:space="preserve">{words}</text></svg>''')
 
 
 def stats():
