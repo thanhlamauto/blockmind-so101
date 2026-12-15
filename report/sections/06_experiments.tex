@@ -79,7 +79,7 @@ Without interference both agents finish \agentCalmOpen{} and \agentCalmClosed{} 
 
 Each policy is trained for 6\,000 steps and tested on the same 100 new scenes. A trial counts as a success if the cube lies within 15\,mm of the target and has been released.
 
-\begin{figure}[H]
+\begin{figure}[!tbp]
 \centering
 \begin{subfigure}{0.495\textwidth}\includegraphics[width=\textwidth]{figures/demos.pdf}\caption{Number of demonstrations}\label{fig:demos}\end{subfigure}\hfill
 \begin{subfigure}{0.495\textwidth}\includegraphics[width=\textwidth]{figures/steps.pdf}\caption{Network evaluations per chunk}\label{fig:steps}\end{subfigure}
@@ -98,9 +98,9 @@ Each policy is trained for 6\,000 steps and tested on the same 100 new scenes. A
 
 The three strategies of \autoref{sec:bc} are compared with three random seeds each. Every policy is tested on the same 200 scenes, which are never used for practice.
 
-\begin{figure}[H]
+\begin{figure}[!tbp]
 \centering
-\includegraphics[width=0.66\textwidth]{figures/improve.pdf}
+\includegraphics[width=0.6\textwidth]{figures/improve.pdf}
 \caption{Success of the regression policy by strategy. Large markers are means over three seeds, small dots are single runs.}
 \label{fig:improve}
 \end{figure}
@@ -128,9 +128,9 @@ Nominal, then randomised & \rlDrNom & \rlDrRand & \rlDrWide \\
 \end{tabular}
 \end{table}
 
-\begin{figure}[H]
+\begin{figure}[!tbp]
 \centering
-\includegraphics[width=0.66\textwidth]{figures/rl.pdf}
+\includegraphics[width=0.56\textwidth]{figures/rl.pdf}
 \caption{Lifting success when the policy receives a noisy cube position. Both policies use nominal physics here.}
 \label{fig:rl}
 \end{figure}

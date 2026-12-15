@@ -1,6 +1,7 @@
 \appendix
 \chapter{How to Run the Program}
 
+\noindent\begin{minipage}{\textwidth}
 \begin{lstlisting}
 pip install -r requirements.txt
 python -m pytest -q tests
@@ -17,5 +18,6 @@ python scripts/train_rl.py train --dr random \
 python scripts/train_rl.py test
 python scripts/export_results.py && python scripts/make_figures.py
 \end{lstlisting}
+\end{minipage}
 
 \code{-{}-goal} lists a tower from bottom to top. Add \code{-{}-disturb} to let a virtual person move a cube during the task.

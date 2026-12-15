@@ -22,3 +22,4 @@ results/policies/*
 !results/policies/few_random_rotation_50.pt
 media/clone.mp4
 media/lift.mp4
+cubes.pdf

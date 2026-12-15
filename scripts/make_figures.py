@@ -139,9 +139,9 @@ def main():
     out = Path("report/figures")
     out.mkdir(parents=True, exist_ok=True)
     for p in (*panels, steps):
-        fig, ax = plt.subplots(figsize=(5.4, 3.7))
+        fig, ax = plt.subplots(figsize=(4.9, 3.4))
         p(ax)
-        ax.set_title("")                       # the report has captions
+        ax.set_title("", loc="left")                       # the report has captions
         fig.tight_layout()
         fig.savefig(out / f"{p.__name__}.pdf")
         plt.close(fig)

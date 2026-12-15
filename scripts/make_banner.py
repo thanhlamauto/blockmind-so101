@@ -46,11 +46,11 @@ def stats():
     s = {(r["blocks"], r["algorithm"]): r["expanded"] for r in json.load(open("results/search.json"))}
     closed = next(r for r in ag if r["disturbed"] and r["closed_loop"])
     blind = next(r for r in ag if r["disturbed"] and not r["closed_loop"])
-    acc = json.load(open("results/perception.json"))
+    few = [100 * r["success"] / r["trials"] for r in json.load(open("results/self_improve.json")) if r["group"] == "random + rotation" and r["demos"] == 50]
     cards = [(f'{closed["success"]}/{closed["trials"]}', "tasks finished while", "someone moves the cubes", "#6fdc84"),
              (f'{blind["success"]}/{blind["trials"]}', "with the same planner", "but eyes closed", "#ff8f88"),
              (f'{s[(5, "UCS")] / s[(5, "A* + towers")]:.0f}×', "fewer states than", "uniform-cost search", "#79aaff"),
-             (f'{acc["median_mm"]:.2f} mm', "median position error", "from the wrist camera", "#d7a2f5")]
+             (f'{sum(few) / len(few):.0f}%', "pick-and-place, learned", "from 50 demonstrations", "#d7a2f5")]
     out = ""
     for i, (big, a, b, c) in enumerate(cards):
         x = 10 + i * 297

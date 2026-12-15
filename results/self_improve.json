@@ -1,0 +1,222 @@
+[
+ {
+  "seed": 0,
+  "group": "own failures",
+  "round": 0,
+  "demos": 25,
+  "success": 63,
+  "trials": 200,
+  "practice": 0,
+  "unrescued": 0
+ },
+ {
+  "seed": 0,
+  "group": "random scenes",
+  "round": 0,
+  "demos": 25,
+  "success": 63,
+  "trials": 200,
+  "practice": 0,
+  "unrescued": 0
+ },
+ {
+  "seed": 0,
+  "group": "random scenes",
+  "round": 1,
+  "demos": 50,
+  "success": 127,
+  "trials": 200,
+  "practice": 0,
+  "unrescued": 0
+ },
+ {
+  "seed": 0,
+  "group": "own failures",
+  "round": 1,
+  "demos": 50,
+  "success": 123,
+  "trials": 200,
+  "practice": 30,
+  "unrescued": 0
+ },
+ {
+  "seed": 0,
+  "group": "random scenes",
+  "round": 2,
+  "demos": 75,
+  "success": 178,
+  "trials": 200,
+  "practice": 0,
+  "unrescued": 0
+ },
+ {
+  "seed": 0,
+  "group": "own failures",
+  "round": 2,
+  "demos": 75,
+  "success": 149,
+  "trials": 200,
+  "practice": 57,
+  "unrescued": 0
+ },
+ {
+  "seed": 0,
+  "group": "random scenes",
+  "round": 3,
+  "demos": 100,
+  "success": 176,
+  "trials": 200,
+  "practice": 0,
+  "unrescued": 0
+ },
+ {
+  "seed": 0,
+  "group": "own failures",
+  "round": 3,
+  "demos": 100,
+  "success": 153,
+  "trials": 200,
+  "practice": 122,
+  "unrescued": 3
+ },
+ {
+  "seed": 1,
+  "group": "own failures",
+  "round": 0,
+  "demos": 25,
+  "success": 74,
+  "trials": 200,
+  "practice": 0,
+  "unrescued": 0
+ },
+ {
+  "seed": 1,
+  "group": "random scenes",
+  "round": 0,
+  "demos": 25,
+  "success": 74,
+  "trials": 200,
+  "practice": 0,
+  "unrescued": 0
+ },
+ {
+  "seed": 1,
+  "group": "own failures",
+  "round": 1,
+  "demos": 50,
+  "success": 122,
+  "trials": 200,
+  "practice": 38,
+  "unrescued": 1
+ },
+ {
+  "seed": 1,
+  "group": "random scenes",
+  "round": 1,
+  "demos": 50,
+  "success": 125,
+  "trials": 200,
+  "practice": 0,
+  "unrescued": 0
+ },
+ {
+  "seed": 1,
+  "group": "own failures",
+  "round": 2,
+  "demos": 75,
+  "success": 155,
+  "trials": 200,
+  "practice": 80,
+  "unrescued": 0
+ },
+ {
+  "seed": 1,
+  "group": "random scenes",
+  "round": 2,
+  "demos": 75,
+  "success": 160,
+  "trials": 200,
+  "practice": 0,
+  "unrescued": 0
+ },
+ {
+  "seed": 0,
+  "group": "random + rotation",
+  "round": 0,
+  "demos": 25,
+  "success": 126,
+  "trials": 200,
+  "practice": 0,
+  "unrescued": 0
+ },
+ {
+  "seed": 0,
+  "group": "random + rotation",
+  "round": 1,
+  "demos": 50,
+  "success": 186,
+  "trials": 200,
+  "practice": 0,
+  "unrescued": 0
+ },
+ {
+  "seed": 0,
+  "group": "random + rotation",
+  "round": 2,
+  "demos": 75,
+  "success": 191,
+  "trials": 200,
+  "practice": 0,
+  "unrescued": 0
+ },
+ {
+  "seed": 0,
+  "group": "random + rotation",
+  "round": 3,
+  "demos": 100,
+  "success": 193,
+  "trials": 200,
+  "practice": 0,
+  "unrescued": 0
+ },
+ {
+  "seed": 1,
+  "group": "random + rotation",
+  "round": 0,
+  "demos": 25,
+  "success": 155,
+  "trials": 200,
+  "practice": 0,
+  "unrescued": 0
+ },
+ {
+  "seed": 1,
+  "group": "random + rotation",
+  "round": 1,
+  "demos": 50,
+  "success": 179,
+  "trials": 200,
+  "practice": 0,
+  "unrescued": 0
+ },
+ {
+  "seed": 1,
+  "group": "random + rotation",
+  "round": 2,
+  "demos": 75,
+  "success": 185,
+  "trials": 200,
+  "practice": 0,
+  "unrescued": 0
+ },
+ {
+  "seed": 1,
+  "group": "random + rotation",
+  "round": 3,
+  "demos": 100,
+  "success": 187,
+  "trials": 200,
+  "practice": 0,
+  "unrescued": 0
+ }
+]

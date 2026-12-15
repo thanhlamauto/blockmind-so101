@@ -19,6 +19,8 @@ Nếu nó không tìm ra, tự điền `port` và `id` trong `robot.json` theo m
 
 Cần: khối lập phương **20–25 mm**, mỗi khối một màu (đỏ, xanh lá, xanh dương, vàng, tím), mặt bàn phẳng màu trung tính, đế tay máy đặt ngang mặt bàn.
 
+Không có khối: `python scripts/print_cubes.py` tạo `cubes.pdf`, in ở tỉ lệ 100% bằng giấy dày, cắt, gấp, nhét giấy vào trong cho cứng rồi dán.
+
 Khối không đúng 25 mm thì đặt kích thước trước **mọi** lệnh, ví dụ `CUBE_MM=22 python scripts/real_check.py 6`. Khối 30 mm vẫn gắp được nhưng chỉ xếp được 2 tầng.
 
 ## 2. Kiểm tra từng bước
