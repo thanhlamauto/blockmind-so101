@@ -74,6 +74,20 @@ Without interference both agents finish \agentCalmOpen{} and \agentCalmClosed{} 
 
 \paragraph{A failure that improved the design.} In an early version, both agents failed in about one of ten tasks even without interference. The planner had chosen to finish towers at places where the arm cannot reach the third level, and the closed-loop agent repeated the same impossible plan. Adding the fact \code{reach(s,j)} to the state (\autoref{chap:problem}) removed this kind of failure: the planner now moves such a tower first.
 
+\section{A Different Object: Wooden Bars}
+\label{sec:exp-bars}
+
+Cubes are convenient: they look the same after every quarter turn. To test how much of the program depends on them, we replaced the cubes by the coloured bars of a tower game, modelled as 75 by 25 by 15\,mm. Length, width and height became parameters, the pose fit now searches half a turn instead of a quarter turn, and towers may have four levels. Because an open finger can hide part of a long bar, the arm opens its gripper and takes seven pictures instead of five. The planner, the heuristic and the CSP solver did not change. \autoref{fig:bars} shows one run.
+
+\begin{figure}[!tbp]
+\centering
+\includegraphics[width=\textwidth]{figures/bars.png}
+\caption{Stacking bars in simulation. After the first move, the yellow bar is taken to another place (second picture). The agent finds it and finishes the tower.}
+\label{fig:bars}
+\end{figure}
+
+In the experiment of \autoref{sec:exp-agent}, repeated with bars, the closed-loop agent finishes \barCalmClosed{} of 50 tasks without interference and \barDistClosed{} of 50 with it. The open-loop agent finishes \barCalmOpen{} and \barDistOpen{}.
+
 \section{Imitation Learning}
 \label{sec:exp-bc}
 

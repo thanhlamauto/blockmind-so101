@@ -31,6 +31,10 @@ flowchart LR
     E -- after every move --> A
 ```
 
+## 🪵 New blocks, same brain
+
+<div align="center"><img src="media/bars.gif" width="60%"><br>Wooden bars, four high. Someone moves one: <b>49/50</b> finished anyway.</div>
+
 ## 🎓 Then it learns
 
 <table>

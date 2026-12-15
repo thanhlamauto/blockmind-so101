@@ -163,6 +163,20 @@ Same 50 tasks, same planner. After the first move, a random cube is taken to ano
 \vspace{1mm}\remark{Video: github.com/thanhlamauto/blockmind-so101}
 \end{frame}
 
+\begin{frame}{New object, same planner: wooden bars}
+\centering
+\includegraphics[width=\linewidth]{bars.png}\\[3mm]
+\begin{columns}[T]
+\column{0.5\textwidth}\small
+\textbf{Changed:} block size, pose fit over half a turn, seven views with an open gripper.\\[1mm]
+\textbf{Unchanged:} STRIPS model, heuristic, A*, CSP.
+\column{0.42\textwidth}\small
+Someone moves a bar, 50 tasks:\\[1mm]
+follows its plan blindly: \textbf{\barDistOpen}\\
+looks and plans again: \alert{\textbf{\barDistClosed}}
+\end{columns}
+\end{frame}
+
 \begin{frame}{The planner needs no data, and it can teach}
 \begin{columns}[c]
 \column{0.54\textwidth}\includegraphics[width=\linewidth]{demos.pdf}
@@ -205,7 +219,7 @@ A first test said 0\,\% on harder physics. That was a bug in our simulator code,
 \begin{frame}{What the results do not show yet}
 \begin{itemize}
 \item \textbf{No physical arm so far.} The interface to the real SO-101 is written and passes the full task against a simulated stand-in for the motors.
-\item \textbf{Cubes of known size and colour only.} Towers that exist at the start are named by the user.
+\item \textbf{Blocks of known size and colour only.} Towers that exist at the start are named by the user.
 \item \textbf{The learned policies see poses, not pictures.} They are extensions, not part of the stacking agent.
 \item \textbf{Few training runs:} three for the comparison of strategies, one for the other learning results.
 \end{itemize}

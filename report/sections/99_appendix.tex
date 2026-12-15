@@ -12,6 +12,8 @@ python scripts/run_task.py --goal blue,green,red --video out.mp4
 python scripts/bench_search.py          # search and CSP
 python scripts/bench_perception.py      # perception
 python scripts/bench_agent.py           # the whole agent
+BLOCK_MM=75,25,15 python scripts/bench_agent.py \
+       --out results/agent_bars.json    # the same with bars
 python scripts/train_bc.py data         # imitation: demonstrations
 python scripts/train_bc.py steps        # imitation: inference cost
 python scripts/self_improve.py          # learning from failures

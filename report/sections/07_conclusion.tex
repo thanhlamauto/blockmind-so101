@@ -9,7 +9,7 @@ The planner needs no training data, and it can teach. Fifty of its demonstration
 
 \begin{itemize}
     \item All measurements come from simulation. Lighting, camera calibration, backlash and servo sag will make perception and grasping less precise on the physical arm.
-    \item Cubes have a known size and distinct colours, and towers that exist at the start must be named by the user.
+    \item The blocks have a known size and distinct colours, and towers that exist at the start must be named by the user.
     \item The learned policies receive poses instead of pictures, and most learning results come from one training run (three in \autoref{sec:exp-few}). Differences of a few percent between policies should not be interpreted.
     \item The interference in our experiment happens once per task, right after the first move. Cubes that are moved while the arm is reaching for them were not tested.
 \end{itemize}

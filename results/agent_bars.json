@@ -1,0 +1,59 @@
+[
+ {
+  "disturbed": false,
+  "closed_loop": false,
+  "success": 48,
+  "trials": 50,
+  "ci95": [
+   0.8653966212204532,
+   0.9889613473391734
+  ],
+  "mean_moves": 2.6,
+  "mean_replans": 0.0,
+  "errors": {}
+ },
+ {
+  "disturbed": false,
+  "closed_loop": true,
+  "success": 50,
+  "trials": 50,
+  "ci95": [
+   0.9286499658256813,
+   1.0
+  ],
+  "mean_moves": 2.6,
+  "mean_replans": 0.0,
+  "errors": {}
+ },
+ {
+  "disturbed": true,
+  "closed_loop": false,
+  "success": 9,
+  "trials": 50,
+  "ci95": [
+   0.0977008273245379,
+   0.3079631945470261
+  ],
+  "mean_moves": 2.34,
+  "mean_replans": 0.0,
+  "errors": {
+   "lost yellow": 1,
+   "lost green": 1
+  }
+ },
+ {
+  "disturbed": true,
+  "closed_loop": true,
+  "success": 49,
+  "trials": 50,
+  "ci95": [
+   0.8950431352816304,
+   0.9964608319110234
+  ],
+  "mean_moves": 3.04,
+  "mean_replans": 0.6,
+  "errors": {
+   "lost blue": 1
+  }
+ }
+]

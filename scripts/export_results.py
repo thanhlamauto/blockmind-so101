@@ -47,6 +47,9 @@ def main():
     for (d, cl), n in (((False, False), "agentCalmOpen"), ((False, True), "agentCalmClosed"), ((True, False), "agentDistOpen"), ((True, True), "agentDistClosed")):
         m[n] = str(a[d, cl]["success"])
         m[n + "CI"] = "{:.0f}--{:.0f}\\%".format(*(100 * x for x in a[d, cl]["ci95"]))
+    a = {(r["disturbed"], r["closed_loop"]): r for r in load("agent_bars.json")}
+    for (d, cl), n in (((False, False), "barCalmOpen"), ((False, True), "barCalmClosed"), ((True, False), "barDistOpen"), ((True, True), "barDistClosed")):
+        m[n] = str(a[d, cl]["success"])
     o = load("open_loop_analysis.json")
     m["lucky"], m["neededWon"] = str(o["not needed, success"]), str(o["moved cube needed, success"])
     m["neededAll"] = str(o["moved cube needed, success"] + o["moved cube needed, failure"])
