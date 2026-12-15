@@ -31,6 +31,8 @@ Dùng mỗi màu một thanh: `red`, `green`, `yellow`, `sky` (xanh da trời). 
 
 ## 2. Kiểm tra từng bước
 
+Cách gọn nhất: `bash robot.sh setup`, rồi lần lượt `bash robot.sh 1`, `2`, `3`, `calibrate`, `4`, `5`, `6`, `stack`. Script tự đặt kích thước thanh gỗ 75 x 25 x 14,8 mm và ghi mọi thứ in ra vào `results/robot_log.txt`.
+
 Thêm `--fake` để tập trước với robot giả lập.
 
 | Lệnh | Phải thấy |
