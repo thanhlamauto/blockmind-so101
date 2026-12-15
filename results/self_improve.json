@@ -140,6 +140,106 @@
   "unrescued": 0
  },
  {
+  "seed": 1,
+  "group": "own failures",
+  "round": 3,
+  "demos": 100,
+  "success": 155,
+  "trials": 200,
+  "practice": 167,
+  "unrescued": 5
+ },
+ {
+  "seed": 1,
+  "group": "random scenes",
+  "round": 3,
+  "demos": 100,
+  "success": 171,
+  "trials": 200,
+  "practice": 0,
+  "unrescued": 0
+ },
+ {
+  "seed": 2,
+  "group": "own failures",
+  "round": 0,
+  "demos": 25,
+  "success": 53,
+  "trials": 200,
+  "practice": 0,
+  "unrescued": 0
+ },
+ {
+  "seed": 2,
+  "group": "random scenes",
+  "round": 0,
+  "demos": 25,
+  "success": 53,
+  "trials": 200,
+  "practice": 0,
+  "unrescued": 0
+ },
+ {
+  "seed": 2,
+  "group": "own failures",
+  "round": 1,
+  "demos": 50,
+  "success": 107,
+  "trials": 200,
+  "practice": 41,
+  "unrescued": 0
+ },
+ {
+  "seed": 2,
+  "group": "random scenes",
+  "round": 1,
+  "demos": 50,
+  "success": 118,
+  "trials": 200,
+  "practice": 0,
+  "unrescued": 0
+ },
+ {
+  "seed": 2,
+  "group": "random scenes",
+  "round": 2,
+  "demos": 75,
+  "success": 157,
+  "trials": 200,
+  "practice": 0,
+  "unrescued": 0
+ },
+ {
+  "seed": 2,
+  "group": "own failures",
+  "round": 2,
+  "demos": 75,
+  "success": 128,
+  "trials": 200,
+  "practice": 55,
+  "unrescued": 2
+ },
+ {
+  "seed": 2,
+  "group": "random scenes",
+  "round": 3,
+  "demos": 100,
+  "success": 168,
+  "trials": 200,
+  "practice": 0,
+  "unrescued": 0
+ },
+ {
+  "seed": 2,
+  "group": "own failures",
+  "round": 3,
+  "demos": 100,
+  "success": 142,
+  "trials": 200,
+  "practice": 94,
+  "unrescued": 1
+ },
+ {
   "seed": 0,
   "group": "random + rotation",
   "round": 0,
@@ -211,6 +311,46 @@
  },
  {
   "seed": 1,
+  "group": "random + rotation",
+  "round": 3,
+  "demos": 100,
+  "success": 187,
+  "trials": 200,
+  "practice": 0,
+  "unrescued": 0
+ },
+ {
+  "seed": 2,
+  "group": "random + rotation",
+  "round": 0,
+  "demos": 25,
+  "success": 136,
+  "trials": 200,
+  "practice": 0,
+  "unrescued": 0
+ },
+ {
+  "seed": 2,
+  "group": "random + rotation",
+  "round": 1,
+  "demos": 50,
+  "success": 180,
+  "trials": 200,
+  "practice": 0,
+  "unrescued": 0
+ },
+ {
+  "seed": 2,
+  "group": "random + rotation",
+  "round": 2,
+  "demos": 75,
+  "success": 183,
+  "trials": 200,
+  "practice": 0,
+  "unrescued": 0
+ },
+ {
+  "seed": 2,
   "group": "random + rotation",
   "round": 3,
   "demos": 100,

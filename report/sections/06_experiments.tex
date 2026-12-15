@@ -70,7 +70,7 @@ Fifty random tasks with four cubes are run under four conditions. With \emph{int
 \label{fig:agent}
 \end{figure}
 
-Without interference both agents finish \agentCalmOpen{} and \agentCalmClosed{} of 50 tasks, so feedback is not needed when nothing unexpected happens. With interference the open-loop agent drops to \agentDistOpen{} of 50 (\agentDistOpenCI), while the closed-loop agent still finishes \agentDistClosed{} (\agentDistClosedCI). The open-loop successes are luck: in 17 of these 18 tasks, the moved cube was needed neither for the rest of the plan nor for the goal. When it was needed, the open-loop agent finished 1 of 33 tasks.
+Without interference both agents finish \agentCalmOpen{} and \agentCalmClosed{} of 50 tasks, so feedback is not needed when nothing unexpected happens. With interference the open-loop agent drops to \agentDistOpen{} of 50 (\agentDistOpenCI), while the closed-loop agent still finishes \agentDistClosed{} (\agentDistClosedCI). The open-loop successes are mostly luck: in \lucky{} of these \agentDistOpen{} tasks, the moved cube was needed neither for the rest of the plan nor for the goal. When it was needed, the open-loop agent finished only \neededWon{} of \neededAll{} tasks.
 
 \paragraph{A failure that improved the design.} In an early version, both agents failed in about one of ten tasks even without interference. The planner had chosen to finish towers at places where the arm cannot reach the third level, and the closed-loop agent repeated the same impossible plan. Adding the fact \code{reach(s,j)} to the state (\autoref{chap:problem}) removed this kind of failure: the planner now moves such a tower first.
 

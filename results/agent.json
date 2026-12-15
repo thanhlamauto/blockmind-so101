@@ -28,17 +28,15 @@
  {
   "disturbed": true,
   "closed_loop": false,
-  "success": 18,
+  "success": 20,
   "trials": 50,
   "ci95": [
-   0.24138562967182875,
-   0.4985923798969805
+   0.2760818978624575,
+   0.5381881089724063
   ],
-  "mean_moves": 2.2,
+  "mean_moves": 2.16,
   "mean_replans": 0.0,
-  "errors": {
-   "lost red": 1
-  }
+  "errors": {}
  },
  {
   "disturbed": true,
@@ -49,8 +47,8 @@
    0.9286499658256813,
    1.0
   ],
-  "mean_moves": 2.64,
-  "mean_replans": 0.4,
+  "mean_moves": 2.56,
+  "mean_replans": 0.38,
   "errors": {}
  }
 ]

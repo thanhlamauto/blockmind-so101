@@ -37,7 +37,7 @@ flowchart LR
 
 <table>
 <tr>
-<td width="50%" align="center"><img src="media/clone.gif" width="100%"><br><b>Imitation</b><br>50 demos, rotated: <b>93%</b> on new scenes</td>
+<td width="50%" align="center"><img src="media/clone.gif" width="100%"><br><b>Imitation</b><br>50 demos, rotated: <b>91%</b> on new scenes</td>
 <td width="50%" align="center"><img src="media/lift.gif" width="100%"><br><b>Reinforcement learning</b><br>zero demos: <b>200/200</b> lifts</td>
 </tr>
 </table>

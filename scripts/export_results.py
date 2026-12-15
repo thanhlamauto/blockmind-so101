@@ -47,6 +47,9 @@ def main():
     for (d, cl), n in (((False, False), "agentCalmOpen"), ((False, True), "agentCalmClosed"), ((True, False), "agentDistOpen"), ((True, True), "agentDistClosed")):
         m[n] = str(a[d, cl]["success"])
         m[n + "CI"] = "{:.0f}--{:.0f}\\%".format(*(100 * x for x in a[d, cl]["ci95"]))
+    o = load("open_loop_analysis.json")
+    m["lucky"], m["neededWon"] = str(o["not needed, success"]), str(o["moved cube needed, success"])
+    m["neededAll"] = str(o["moved cube needed, success"] + o["moved cube needed, failure"])
     p = load("perception.json")
     m["percMm"], m["percDeg"], m["percN"] = f"{p['median_mm']:.2f}", f"{p['p95_deg']:.1f}", str(p["cubes"])
     m["percMax"] = f"{p['max_mm']:.1f}"
