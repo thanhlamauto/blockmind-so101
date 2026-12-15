@@ -1,0 +1,56 @@
+[
+ {
+  "disturbed": false,
+  "closed_loop": false,
+  "success": 50,
+  "trials": 50,
+  "ci95": [
+   0.9286499658256813,
+   1.0
+  ],
+  "mean_moves": 2.4,
+  "mean_replans": 0.0,
+  "errors": {}
+ },
+ {
+  "disturbed": false,
+  "closed_loop": true,
+  "success": 50,
+  "trials": 50,
+  "ci95": [
+   0.9286499658256813,
+   1.0
+  ],
+  "mean_moves": 2.4,
+  "mean_replans": 0.0,
+  "errors": {}
+ },
+ {
+  "disturbed": true,
+  "closed_loop": false,
+  "success": 18,
+  "trials": 50,
+  "ci95": [
+   0.24138562967182875,
+   0.4985923798969805
+  ],
+  "mean_moves": 2.2,
+  "mean_replans": 0.0,
+  "errors": {
+   "lost red": 1
+  }
+ },
+ {
+  "disturbed": true,
+  "closed_loop": true,
+  "success": 50,
+  "trials": 50,
+  "ci95": [
+   0.9286499658256813,
+   1.0
+  ],
+  "mean_moves": 2.64,
+  "mean_replans": 0.4,
+  "errors": {}
+ }
+]

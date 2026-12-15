@@ -1,0 +1,39 @@
+\chapter{Introduction}
+\label{chap:intro}
+
+\section{Motivation}
+
+Blocks World is the classic example of planning in an introductory course on artificial intelligence. It is usually solved on paper: the state is a set of facts, the actions are exact, and nothing goes wrong. A physical robot breaks all three assumptions. It has to find out the state by looking, its actions can fail because a pose is out of reach, and people move things while it works.
+
+This project keeps the classic problem but gives it to a robot arm. The arm is the SO-101, a low-cost open-source design with five joints and a gripper \citep{soarm}. A camera on its wrist looks at coloured 25\,mm cubes on a table. The user names the towers to build, for example \emph{red on green on blue}. The program has to see the cubes, choose where free space is needed, find a cheap sequence of moves, execute it, and notice when the world is no longer what it expected.
+
+\section{The Agent}
+
+In the terms of the course, the system is a goal-based agent with an internal model of the world \citep{russell2010aima}. \autoref{tab:peas} gives its task environment.
+
+\begin{table}[H]
+\centering
+\caption{PEAS description and properties of the task environment.}
+\label{tab:peas}
+\begin{tabularx}{\textwidth}{@{}lX@{}}
+\toprule
+Performance measure & All requested towers stand; few moves; little joint travel \\
+Environment & Table, three to five coloured cubes, people who may interfere \\
+Actuators & Five arm joints and a gripper, position-controlled at 50\,Hz \\
+Sensors & Joint encoders and one colour camera on the wrist \\
+\midrule
+Properties & Partially observable (cubes under other cubes are hidden), sequential, dynamic, continuous, single-agent; actions are treated as deterministic by the planner and checked afterwards \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Contributions}
+
+\begin{itemize}
+    \item A complete agent that combines four topics of the course in one working program: logical state representation with STRIPS operators, informed search, constraint satisfaction, and learning.
+    \item A task-specific heuristic for Blocks World with table slots and a height limit, with a proof of admissibility and a comparison against five alternatives.
+    \item An experiment that measures the value of closed-loop behaviour: with interference, the agent finishes \agentDistClosed{} of 50 tasks when it looks after every move and \agentDistOpen{} of 50 when it does not.
+    \item A study of learning from few demonstrations: how the success of an imitation policy depends on the number of demonstrations, on rotating them, and on whether they come from new scenes or from the policy's own failures. A grasping policy trained by reinforcement learning complements it.
+\end{itemize}
+
+All results in this report were measured in simulation. The program contains an interface to the physical arm, which was tested only against a simulated stand-in for the motors (\autoref{sec:real}).

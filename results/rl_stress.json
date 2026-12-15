@@ -1,0 +1,282 @@
+[
+ {
+  "policy": "lift_none_s0",
+  "parameter": "friction",
+  "value": 0.5,
+  "success": 193,
+  "trials": 200
+ },
+ {
+  "policy": "lift_none_s0",
+  "parameter": "friction",
+  "value": 0.3,
+  "success": 193,
+  "trials": 200
+ },
+ {
+  "policy": "lift_none_s0",
+  "parameter": "friction",
+  "value": 0.2,
+  "success": 197,
+  "trials": 200
+ },
+ {
+  "policy": "lift_none_s0",
+  "parameter": "friction",
+  "value": 0.1,
+  "success": 199,
+  "trials": 200
+ },
+ {
+  "policy": "lift_none_s0",
+  "parameter": "kp",
+  "value": 0.25,
+  "success": 199,
+  "trials": 200
+ },
+ {
+  "policy": "lift_none_s0",
+  "parameter": "kp",
+  "value": 0.1,
+  "success": 199,
+  "trials": 200
+ },
+ {
+  "policy": "lift_none_s0",
+  "parameter": "kp",
+  "value": 0.05,
+  "success": 198,
+  "trials": 200
+ },
+ {
+  "policy": "lift_none_s0",
+  "parameter": "kp",
+  "value": 0.025,
+  "success": 186,
+  "trials": 200
+ },
+ {
+  "policy": "lift_none_s0",
+  "parameter": "mass",
+  "value": 2.5,
+  "success": 200,
+  "trials": 200
+ },
+ {
+  "policy": "lift_none_s0",
+  "parameter": "mass",
+  "value": 5,
+  "success": 199,
+  "trials": 200
+ },
+ {
+  "policy": "lift_none_s0",
+  "parameter": "mass",
+  "value": 10,
+  "success": 197,
+  "trials": 200
+ },
+ {
+  "policy": "lift_none_s0",
+  "parameter": "mass",
+  "value": 20,
+  "success": 192,
+  "trials": 200
+ },
+ {
+  "policy": "lift_none_s0",
+  "parameter": "bias",
+  "value": 0.03,
+  "success": 200,
+  "trials": 200
+ },
+ {
+  "policy": "lift_none_s0",
+  "parameter": "bias",
+  "value": 0.06,
+  "success": 198,
+  "trials": 200
+ },
+ {
+  "policy": "lift_none_s0",
+  "parameter": "bias",
+  "value": 0.12,
+  "success": 200,
+  "trials": 200
+ },
+ {
+  "policy": "lift_none_s0",
+  "parameter": "bias",
+  "value": 0.24,
+  "success": 191,
+  "trials": 200
+ },
+ {
+  "policy": "lift_none_s0",
+  "parameter": "noise",
+  "value": 0.002,
+  "success": 198,
+  "trials": 200
+ },
+ {
+  "policy": "lift_none_s0",
+  "parameter": "noise",
+  "value": 0.005,
+  "success": 198,
+  "trials": 200
+ },
+ {
+  "policy": "lift_none_s0",
+  "parameter": "noise",
+  "value": 0.01,
+  "success": 183,
+  "trials": 200
+ },
+ {
+  "policy": "lift_none_s0",
+  "parameter": "noise",
+  "value": 0.02,
+  "success": 117,
+  "trials": 200
+ },
+ {
+  "policy": "lift_random_s0",
+  "parameter": "friction",
+  "value": 0.5,
+  "success": 189,
+  "trials": 200
+ },
+ {
+  "policy": "lift_random_s0",
+  "parameter": "friction",
+  "value": 0.3,
+  "success": 191,
+  "trials": 200
+ },
+ {
+  "policy": "lift_random_s0",
+  "parameter": "friction",
+  "value": 0.2,
+  "success": 190,
+  "trials": 200
+ },
+ {
+  "policy": "lift_random_s0",
+  "parameter": "friction",
+  "value": 0.1,
+  "success": 188,
+  "trials": 200
+ },
+ {
+  "policy": "lift_random_s0",
+  "parameter": "kp",
+  "value": 0.25,
+  "success": 200,
+  "trials": 200
+ },
+ {
+  "policy": "lift_random_s0",
+  "parameter": "kp",
+  "value": 0.1,
+  "success": 200,
+  "trials": 200
+ },
+ {
+  "policy": "lift_random_s0",
+  "parameter": "kp",
+  "value": 0.05,
+  "success": 199,
+  "trials": 200
+ },
+ {
+  "policy": "lift_random_s0",
+  "parameter": "kp",
+  "value": 0.025,
+  "success": 199,
+  "trials": 200
+ },
+ {
+  "policy": "lift_random_s0",
+  "parameter": "mass",
+  "value": 2.5,
+  "success": 200,
+  "trials": 200
+ },
+ {
+  "policy": "lift_random_s0",
+  "parameter": "mass",
+  "value": 5,
+  "success": 200,
+  "trials": 200
+ },
+ {
+  "policy": "lift_random_s0",
+  "parameter": "mass",
+  "value": 10,
+  "success": 195,
+  "trials": 200
+ },
+ {
+  "policy": "lift_random_s0",
+  "parameter": "mass",
+  "value": 20,
+  "success": 186,
+  "trials": 200
+ },
+ {
+  "policy": "lift_random_s0",
+  "parameter": "bias",
+  "value": 0.03,
+  "success": 200,
+  "trials": 200
+ },
+ {
+  "policy": "lift_random_s0",
+  "parameter": "bias",
+  "value": 0.06,
+  "success": 200,
+  "trials": 200
+ },
+ {
+  "policy": "lift_random_s0",
+  "parameter": "bias",
+  "value": 0.12,
+  "success": 197,
+  "trials": 200
+ },
+ {
+  "policy": "lift_random_s0",
+  "parameter": "bias",
+  "value": 0.24,
+  "success": 182,
+  "trials": 200
+ },
+ {
+  "policy": "lift_random_s0",
+  "parameter": "noise",
+  "value": 0.002,
+  "success": 199,
+  "trials": 200
+ },
+ {
+  "policy": "lift_random_s0",
+  "parameter": "noise",
+  "value": 0.005,
+  "success": 200,
+  "trials": 200
+ },
+ {
+  "policy": "lift_random_s0",
+  "parameter": "noise",
+  "value": 0.01,
+  "success": 190,
+  "trials": 200
+ },
+ {
+  "policy": "lift_random_s0",
+  "parameter": "noise",
+  "value": 0.02,
+  "success": 159,
+  "trials": 200
+ }
+]

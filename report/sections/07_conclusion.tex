@@ -1,0 +1,19 @@
+\chapter{Conclusion}
+\label{chap:conclusion}
+
+We built an agent that stacks coloured cubes with a robot arm. Its core uses only methods from the course: STRIPS operators describe the world, a CSP solver finds free space, and A* finds the cheapest plan. A heuristic that understands towers makes A* expand \speedup{} times fewer states than uniform-cost search on problems with five cubes, without giving up optimality. The experiment with interference shows that good planning alone is not enough: the same planner finishes \agentDistOpen{} of 50 tasks when it follows its plan blindly and \agentDistClosed{} of 50 when it looks after every move.
+
+The planner needs no training data, and it can teach. Fifty of its demonstrations are enough for an imitation policy to succeed in \impRotFifty\% of new scenes if the symmetry of the task is used. Two ideas that sounded promising did not help in our tests: collecting demonstrations from the policy's own failures, and randomising the physics for reinforcement learning.
+
+\section{Limitations}
+
+\begin{itemize}
+    \item All measurements come from simulation. Lighting, camera calibration, backlash and servo sag will make perception and grasping less precise on the physical arm.
+    \item Cubes have a known size and distinct colours, and towers that exist at the start must be named by the user.
+    \item The learned policies receive poses instead of pictures, and most learning results come from one training run (three in \autoref{sec:exp-few}). Differences of a few percent between policies should not be interpreted.
+    \item The interference in our experiment happens once per task, right after the first move. Cubes that are moved while the arm is reaching for them were not tested.
+\end{itemize}
+
+\section{Future Work}
+
+The next step is the physical SO-101: calibrate the wrist camera, repeat the interference experiment, and measure how much is lost between simulation and reality. The program can already record its own pick-and-place motions with camera pictures in the LeRobot format. Such a data set would allow training policies that see, and comparing them with the classical agent on the same tasks.

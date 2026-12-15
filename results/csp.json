@@ -1,0 +1,142 @@
+[
+ {
+  "slots": 4,
+  "method": "plain backtracking",
+  "solved": 20,
+  "runs": 20,
+  "median_assignments": 7.0
+ },
+ {
+  "slots": 4,
+  "method": "MRV",
+  "solved": 20,
+  "runs": 20,
+  "median_assignments": 6.0
+ },
+ {
+  "slots": 4,
+  "method": "forward checking",
+  "solved": 20,
+  "runs": 20,
+  "median_assignments": 4.0
+ },
+ {
+  "slots": 4,
+  "method": "MRV + forward checking",
+  "solved": 20,
+  "runs": 20,
+  "median_assignments": 4.0
+ },
+ {
+  "slots": 6,
+  "method": "plain backtracking",
+  "solved": 18,
+  "runs": 20,
+  "median_assignments": 826.5
+ },
+ {
+  "slots": 6,
+  "method": "MRV",
+  "solved": 20,
+  "runs": 20,
+  "median_assignments": 18.5
+ },
+ {
+  "slots": 6,
+  "method": "forward checking",
+  "solved": 20,
+  "runs": 20,
+  "median_assignments": 25.5
+ },
+ {
+  "slots": 6,
+  "method": "MRV + forward checking",
+  "solved": 20,
+  "runs": 20,
+  "median_assignments": 6.0
+ },
+ {
+  "slots": 7,
+  "method": "plain backtracking",
+  "solved": 7,
+  "runs": 20,
+  "median_assignments": 20000.0
+ },
+ {
+  "slots": 7,
+  "method": "MRV",
+  "solved": 20,
+  "runs": 20,
+  "median_assignments": 37.5
+ },
+ {
+  "slots": 7,
+  "method": "forward checking",
+  "solved": 18,
+  "runs": 20,
+  "median_assignments": 1316.0
+ },
+ {
+  "slots": 7,
+  "method": "MRV + forward checking",
+  "solved": 20,
+  "runs": 20,
+  "median_assignments": 7.0
+ },
+ {
+  "slots": 8,
+  "method": "plain backtracking",
+  "solved": 4,
+  "runs": 20,
+  "median_assignments": 20000.0
+ },
+ {
+  "slots": 8,
+  "method": "MRV",
+  "solved": 20,
+  "runs": 20,
+  "median_assignments": 85.5
+ },
+ {
+  "slots": 8,
+  "method": "forward checking",
+  "solved": 10,
+  "runs": 20,
+  "median_assignments": 19310.5
+ },
+ {
+  "slots": 8,
+  "method": "MRV + forward checking",
+  "solved": 20,
+  "runs": 20,
+  "median_assignments": 8.0
+ },
+ {
+  "slots": 9,
+  "method": "plain backtracking",
+  "solved": 0,
+  "runs": 20,
+  "median_assignments": 20000.0
+ },
+ {
+  "slots": 9,
+  "method": "MRV",
+  "solved": 20,
+  "runs": 20,
+  "median_assignments": 1884.5
+ },
+ {
+  "slots": 9,
+  "method": "forward checking",
+  "solved": 0,
+  "runs": 20,
+  "median_assignments": 20000.0
+ },
+ {
+  "slots": 9,
+  "method": "MRV + forward checking",
+  "solved": 20,
+  "runs": 20,
+  "median_assignments": 49.5
+ }
+]

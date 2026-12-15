@@ -1,0 +1,173 @@
+[
+ {
+  "blocks": 3,
+  "algorithm": "BFS",
+  "problems": 20,
+  "expanded": 43.5,
+  "ms": 23.24622155006182,
+  "cost_ratio": 1.0431079548779862,
+  "optimal": 12
+ },
+ {
+  "blocks": 3,
+  "algorithm": "UCS",
+  "problems": 20,
+  "expanded": 106.45,
+  "ms": 52.4698183001874,
+  "cost_ratio": 1.0,
+  "optimal": 20
+ },
+ {
+  "blocks": 3,
+  "algorithm": "Greedy + towers",
+  "problems": 20,
+  "expanded": 4.2,
+  "ms": 2.688544149941663,
+  "cost_ratio": 1.0506988283856422,
+  "optimal": 12
+ },
+ {
+  "blocks": 3,
+  "algorithm": "A* + goals",
+  "problems": 20,
+  "expanded": 14.8,
+  "ms": 7.8698285500649945,
+  "cost_ratio": 1.0,
+  "optimal": 20
+ },
+ {
+  "blocks": 3,
+  "algorithm": "A* + towers",
+  "problems": 20,
+  "expanded": 12.1,
+  "ms": 7.286704450052639,
+  "cost_ratio": 1.0,
+  "optimal": 20
+ },
+ {
+  "blocks": 3,
+  "algorithm": "A* + h_max",
+  "problems": 20,
+  "expanded": 27.5,
+  "ms": 317.8310237500227,
+  "cost_ratio": 1.0,
+  "optimal": 20
+ },
+ {
+  "blocks": 3,
+  "algorithm": "A* + h_add",
+  "problems": 20,
+  "expanded": 5.45,
+  "ms": 144.69876890002524,
+  "cost_ratio": 1.0025163281111413,
+  "optimal": 19
+ },
+ {
+  "blocks": 4,
+  "algorithm": "BFS",
+  "problems": 20,
+  "expanded": 304.45,
+  "ms": 209.91902704990935,
+  "cost_ratio": 1.0308548083509883,
+  "optimal": 12
+ },
+ {
+  "blocks": 4,
+  "algorithm": "UCS",
+  "problems": 20,
+  "expanded": 664.8,
+  "ms": 456.24307580001187,
+  "cost_ratio": 1.0,
+  "optimal": 20
+ },
+ {
+  "blocks": 4,
+  "algorithm": "Greedy + towers",
+  "problems": 20,
+  "expanded": 4.95,
+  "ms": 4.213010099874737,
+  "cost_ratio": 1.0373528356641963,
+  "optimal": 13
+ },
+ {
+  "blocks": 4,
+  "algorithm": "A* + goals",
+  "problems": 20,
+  "expanded": 30.75,
+  "ms": 23.098776599908888,
+  "cost_ratio": 1.0,
+  "optimal": 20
+ },
+ {
+  "blocks": 4,
+  "algorithm": "A* + towers",
+  "problems": 20,
+  "expanded": 24.6,
+  "ms": 20.05492425000739,
+  "cost_ratio": 1.0,
+  "optimal": 20
+ },
+ {
+  "blocks": 4,
+  "algorithm": "A* + h_max",
+  "problems": 20,
+  "expanded": 104.4,
+  "ms": 4001.98980514997,
+  "cost_ratio": 1.0,
+  "optimal": 20
+ },
+ {
+  "blocks": 4,
+  "algorithm": "A* + h_add",
+  "problems": 20,
+  "expanded": 6.75,
+  "ms": 612.8653558000224,
+  "cost_ratio": 1.014766372059043,
+  "optimal": 16
+ },
+ {
+  "blocks": 5,
+  "algorithm": "BFS",
+  "problems": 20,
+  "expanded": 2440.45,
+  "ms": 1939.806247300021,
+  "cost_ratio": 1.0209368282907052,
+  "optimal": 13
+ },
+ {
+  "blocks": 5,
+  "algorithm": "UCS",
+  "problems": 20,
+  "expanded": 5840.85,
+  "ms": 4763.382059250171,
+  "cost_ratio": 1.0,
+  "optimal": 20
+ },
+ {
+  "blocks": 5,
+  "algorithm": "Greedy + towers",
+  "problems": 20,
+  "expanded": 7.75,
+  "ms": 7.2468640999431955,
+  "cost_ratio": 1.0378436926174108,
+  "optimal": 12
+ },
+ {
+  "blocks": 5,
+  "algorithm": "A* + goals",
+  "problems": 20,
+  "expanded": 126.35,
+  "ms": 112.41695149997213,
+  "cost_ratio": 1.0,
+  "optimal": 20
+ },
+ {
+  "blocks": 5,
+  "algorithm": "A* + towers",
+  "problems": 20,
+  "expanded": 79.4,
+  "ms": 77.01944170003117,
+  "cost_ratio": 1.0,
+  "optimal": 20
+ }
+]

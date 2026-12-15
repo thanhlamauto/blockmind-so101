@@ -1,0 +1,19 @@
+{
+  "port": "/dev/tty.usbmodemXXXX",
+  "id": "my_follower",
+  "camera_index": 0,
+  "avfoundation": true,
+  "max_speed": 0.6,
+  "max_lag_deg": 12,
+  "floor": 0.002,
+  "offset_deg": {
+    "shoulder_pan": 0,
+    "shoulder_lift": 0,
+    "elbow_flex": 0,
+    "wrist_flex": 0,
+    "wrist_roll": 0
+  },
+  "sign": {},
+  "extra_cameras": {},
+  "data_root": "/Volumes/Extreme SSD/so101-data"
+}

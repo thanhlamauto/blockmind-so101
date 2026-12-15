@@ -1,0 +1,10 @@
+mujoco>=3.3
+numpy
+scipy
+opencv-python-headless
+imageio
+imageio-ffmpeg
+matplotlib
+pillow
+torch
+pytest

@@ -1,0 +1,226 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\usetheme[progressbar=frametitle,numbering=fraction,block=fill]{metropolis}
+\usepackage{fontspec}
+\IfFontExistsTF{Inter}{\setsansfont{Inter}[Scale=0.92]}{}
+\usepackage{booktabs,amsmath,amssymb,tikz,graphicx}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\definecolor{cblue}{HTML}{257DE0}\definecolor{corange}{HTML}{D9571A}\definecolor{caqua}{HTML}{008F73}\definecolor{ink}{HTML}{16202E}
+\setbeamercolor{normal text}{fg=ink,bg=white}
+\setbeamercolor{frametitle}{bg=ink,fg=white}
+\setbeamercolor{progress bar}{fg=cblue,bg=cblue!20}
+\setbeamercolor{alerted text}{fg=cblue}
+\setbeamersize{text margin left=9mm,text margin right=9mm}
+\setbeamertemplate{itemize item}{\color{cblue}\textbullet}
+\graphicspath{{../report/}{../report/figures/}{../media/}{figures/}}
+\input{../report/results}
+\newcommand{\bignum}[2]{{\color{#1}\bfseries\fontsize{30}{32}\selectfont #2}}
+\newcommand{\remark}[1]{{\footnotesize\color{black!60}#1}}
+\newcommand{\blk}[4]{\fill[#1,rounded corners=1.2pt] (#2,#3) rectangle ++(0.72,0.72); \node[white,font=\bfseries\footnotesize] at (#2+0.36,#3+0.36) {#4};}
+
+\tikzset{box/.style={draw=#1, very thick, rounded corners=3pt, minimum height=15mm, text width=25mm, align=center, fill=#1!8, font=\small}}
+\title{Block Stacking with the SO-101 Robot Arm}
+\subtitle{Closed-Loop Planning and Learning from Few Demonstrations \\[2mm] \footnotesize Introduction to Artificial Intelligence, IT3160E, class 176273}
+\author{Nguyễn Thanh Lâm \and Kiều Sơn Tùng \and Phạm Chí Bằng \and Lê Anh Minh \and Nguyễn Tất Hưng}
+\institute{Lecturer: Đàm Quang Tuấn \\ School of Information and Communication Technology, HUST}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{frame}{The task: build the towers the user asks for}
+\begin{columns}[c]
+\column{0.56\textwidth}\includegraphics[width=\linewidth]{scene.png}\\[1mm]\remark{All results are measured in a physics simulator.}
+\column{0.41\textwidth}\small
+\textbf{Goal:} red on green on blue.\\[2mm]
+\textbf{Given:} an SO-101 arm, a camera on its wrist, 25\,mm cubes on the table.\\[2mm]
+Blocks World from the textbook, without its three comforts:
+\begin{itemize}
+\item the state must be \alert{seen}
+\item actions can be \alert{out of reach}
+\item people \alert{move things}
+\end{itemize}
+\end{columns}
+\end{frame}
+
+\begin{frame}{One loop joins perception, CSP, search and motion}
+\centering
+\begin{tikzpicture}[node distance=8mm, >=Latex]
+\node[box=cblue] (see) {\textbf{Look}\\5 wrist views};
+\node[box=cblue, right=of see] (bel) {\textbf{Belief}\\towers, poses};
+\node[box=corange, right=of bel] (csp) {\textbf{CSP}\\free slots};
+\node[box=corange, right=of csp] (plan) {\textbf{A*}\\cheapest plan};
+\node[box=caqua, below=12mm of csp, xshift=16mm] (act) {\textbf{Act}\\one move};
+\draw[->,thick] (see)--(bel); \draw[->,thick] (bel)--(csp); \draw[->,thick] (csp)--(plan);
+\draw[->,thick] (plan.south) |- (act.east);
+\draw[->,thick] (act.west) -| node[pos=0.25,below,font=\small,text=black!65] {after \textbf{every} move} (see.south);
+\end{tikzpicture}
+
+\vspace{4mm}
+If the world differs from what the plan predicted, the old plan is dropped and a new one is made.
+\end{frame}
+
+\begin{frame}{State and actions are STRIPS facts}
+\begin{columns}[T]
+\column{0.50\textwidth}
+\textbf{move(b, x, y)}: take $b$ off $x$, put it on $y$\\[2mm]
+\small
+\begin{tabular}{@{}lp{0.76\linewidth}@{}}
+\toprule
+needs & on(b,x), clear(b), clear(y), level(b,i), level(y,h), succ(h,j), at(b,s), at(y,t), \alert{reach(t,j)} \\ \midrule
+adds & on(b,y), clear(x), level(b,j), at(b,t) \\ \midrule
+deletes & on(b,x), clear(y), level(b,i), at(b,s) \\
+\bottomrule
+\end{tabular}
+\column{0.45\textwidth}
+\textbf{Physics becomes logic}
+\begin{itemize}
+\item No fourth level: succ(3,4) does not exist
+\item Arm cannot reach level 3 over slot $t$: reach(t,3) is missing, so the planner \alert{moves the base first}
+\item Cost: 1 per move, plus a little for turning the arm
+\end{itemize}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Fitting a cube outline gives position, angle and height}
+\begin{columns}[c]
+\column{0.52\textwidth}\centering\includegraphics[height=0.74\textheight,trim=970 0 0 0,clip]{scene.png}
+\column{0.44\textwidth}
+Colour finds a blob. A projected cube is moved until it overlaps the blob best.\\[2mm]
+\bignum{cblue}{\percMm\,mm}\\ median position error\\[2mm]
+\bignum{cblue}{\percN/\percN}\\ heights correct, from apparent size\\[2mm]
+\remark{Simulated camera with exact calibration; a real one will be worse.}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Free slots are a CSP, and the order of variables decides}
+\begin{columns}[c]
+\column{0.55\textwidth}\includegraphics[width=\linewidth]{csp.pdf}
+\column{0.41\textwidth}
+\textbf{Variables:} slots to place\\
+\textbf{Domain:} points the arm can reach\\
+\textbf{Constraint:} slots far enough apart for the open gripper\\[3mm]
+Nine slots, 20 hard problems:
+\begin{itemize}
+\item plain backtracking solves \cspPlainNine
+\item MRV solves all \cspMrvNine, with \cspMrvMed{} assignments
+\item MRV + forward checking also solves all, with \alert{\cspBothMed}
+\end{itemize}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Our heuristic counts cubes that must move, some of them twice}
+\begin{columns}[c]
+\column{0.42\textwidth}
+\centering
+\begin{tikzpicture}
+\draw[very thick,black!40] (-0.3,0)--(2.2,0); \blk{corange}{0.4}{0}{A}\blk{cblue}{0.4}{0.76}{B}
+\node[font=\small] at (0.95,-0.4) {now};
+\draw[->,very thick] (2.5,0.7)--(3.2,0.7);
+\draw[very thick,black!40] (3.5,0)--(6.0,0); \blk{caqua}{4.3}{0}{C}\blk{corange}{4.3}{0.76}{A}\blk{cblue}{4.3}{1.52}{B}
+\node[font=\small] at (4.75,-0.4) {goal};
+\end{tikzpicture}\\[3mm]
+\small $A$ must move. $B$ already stands on $A$,\\ but has to get off and back on.\\[1mm] \textbf{goal count says 1, towers says 3}
+\column{0.54\textwidth}
+\[ h(s)=\sum_{b\ \text{must move}}\bigl(1+[\,\text{twice}(b)\,]\bigr) \]
+{\small twice($b$): the goal support of $b$ must move too and is now below $b$.}\\[2mm]
+\textbf{Never overestimates:} one action moves one cube and costs at least 1. If $b$ sits above a cube $y$ that must move, and $b$ must end on $y$, then $b$ leaves before $y$ moves and returns after. That is two moves.\\[2mm]
+\remark{Also tested against exact costs on random problems.}
+\end{columns}
+\end{frame}
+
+\begin{frame}{With it, A* expands \speedup{} times fewer states than uniform-cost search}
+\begin{columns}[c]
+\column{0.52\textwidth}\includegraphics[width=\linewidth]{search.pdf}
+\column{0.45\textwidth}\small
+Five cubes, five slots, 20 problems:\\[1mm]
+\begin{tabular}{@{}lr@{}}
+\toprule & states \\ \midrule
+Uniform cost & \ucsFive \\ A*, goal count & \goalFive \\ \textbf{A*, towers} & \textbf{\towFive} \\ \bottomrule
+\end{tabular}\\[3mm]
+\begin{itemize}
+\item Greedy search is faster still, but its plans cost \greedyRatio\,\% more and only \greedyOpt{} of 20 are optimal
+\item $h_{\max}$ needs \hmaxMs\,s for 4 cubes; towers needs \towMsFour\,ms
+\end{itemize}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Looking after every move is what makes it robust}
+\begin{columns}[c]
+\column{0.56\textwidth}\includegraphics[width=\linewidth]{agent.pdf}
+\column{0.40\textwidth}
+Same 50 tasks, same planner. After the first move, a random cube is taken to another place.\\[4mm]
+\bignum{corange}{\agentDistOpen/50}\\ follows its plan blindly\\[3mm]
+\bignum{cblue}{\agentDistClosed/50}\\ looks and plans again\\[3mm]
+\remark{95\% intervals: \agentDistOpenCI{} and \agentDistClosedCI.}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Demo: the green cube is taken away after move 2}
+\centering
+\includegraphics[width=0.425\linewidth]{demo1.png}\hspace{2mm}\includegraphics[width=0.425\linewidth]{demo2.png}\\[1.5mm]
+\includegraphics[width=0.425\linewidth]{demo3.png}\hspace{2mm}\includegraphics[width=0.425\linewidth]{demo4.png}
+
+\vspace{1mm}\remark{Video: media/agent.mp4}
+\end{frame}
+
+\begin{frame}{The planner needs no data, and it can teach}
+\begin{columns}[c]
+\column{0.54\textwidth}\includegraphics[width=\linewidth]{demos.pdf}
+\column{0.42\textwidth}\small
+\textbf{Task:} pick one cube, place it on a target. The planner records the demonstrations.\\[2mm]
+\begin{itemize}
+\item Flow matching stays near 80\,\%, also with 200 demonstrations
+\item Plain regression reaches \alert{\bcMse\,\%}
+\end{itemize}
+\vspace{1mm}
+Our teacher always acts the same way. Flow matching is made for data with several different solutions, so its random start only adds error here.
+\end{columns}
+\end{frame}
+
+\begin{frame}{50 demonstrations are enough if each one is rotated}
+\begin{columns}[c]
+\column{0.54\textwidth}\includegraphics[width=\linewidth]{improve.pdf}
+\column{0.42\textwidth}\small
+Turning the whole scene about the base joint gives a new valid demonstration for free.\\[2mm]
+\bignum{corange}{\impRndFifty\,\%}\\ 50 demonstrations as recorded\\[2mm]
+\bignum{caqua}{\impRotFifty\,\%}\\ the same 50, rotated\\[3mm]
+\textbf{Not what we expected:} demonstrations that rescue the policy's own failures teach less than new scenes.
+\end{columns}
+\end{frame}
+
+\begin{frame}{Reinforcement learning: perception matters more than physics}
+\begin{columns}[c]
+\column{0.54\textwidth}\includegraphics[width=\linewidth]{rl.pdf}
+\column{0.42\textwidth}\small
+PPO learns to lift without demonstrations: \alert{\rlNoneNom\,\%} in the training physics.\\[2mm]
+\begin{itemize}
+\item Changed friction, mass, stiffness or joint zeros: still at least \rlOtherMin\,\%
+\item 20\,mm error in the cube position: \rlNoneNoiseTwenty\,\%, or \rlDrNoiseTwenty\,\% after randomised training
+\end{itemize}
+\vspace{1mm}
+A first test said 0\,\% on harder physics. That was a bug in our simulator code, not a result.
+\end{columns}
+\end{frame}
+
+\begin{frame}{What the results do not show yet}
+\begin{itemize}
+\item \textbf{No physical arm so far.} The interface to the real SO-101 is written and passes the full task against a simulated stand-in for the motors.
+\item \textbf{Cubes of known size and colour only.} Towers that exist at the start are named by the user.
+\item \textbf{The learned policies see poses, not pictures.} They are extensions, not part of the stacking agent.
+\item \textbf{Few training runs:} three for the comparison of strategies, one for the other learning results.
+\end{itemize}
+\vspace{3mm}
+\textbf{Next:} calibrate the wrist camera on the real arm, repeat the interference experiment there, and record demonstrations with camera pictures.
+\end{frame}
+
+\begin{frame}{Summary}
+\begin{itemize}
+\item Textbook methods are enough to run a robot task: \alert{STRIPS + CSP + A*}
+\item A heuristic that understands towers makes A* \alert{\speedup{} times} cheaper and keeps it optimal
+\item Looking after every move raises success under interference from \agentDistOpen{} to \alert{\agentDistClosed{} of 50}
+\item The planner needs no data and teaches a policy that reaches \alert{\impRotFifty\,\%} from 50 demonstrations
+\end{itemize}
+\vspace{6mm}
+\centering\Large Thank you. Questions?
+\end{frame}
+\end{document}

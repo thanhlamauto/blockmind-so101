@@ -1,0 +1,37 @@
+\chapter{Implementation}
+\label{chap:impl}
+
+\section{Software}
+
+The program is written in Python. The planner, the CSP solver, the search algorithms, the flow-matching policy and PPO are our own code; MuJoCo \citep{todorov2012mujoco} simulates the physics, OpenCV provides image operations, and PyTorch the neural networks. The arm model comes from the SO-ARM100 project \citep{soarm}. \autoref{tab:modules} lists the modules.
+
+\begin{table}[H]
+\centering
+\caption{Main modules and the course topics they use.}
+\label{tab:modules}
+\begin{tabularx}{\textwidth}{@{}lXl@{}}
+\toprule
+Module & Purpose & Course topic \\
+\midrule
+\code{planning/strips.py} & Atoms, operator schemas, unification & Logic, planning \\
+\code{planning/blocks.py} & Blocks World domain and heuristics & Planning, heuristics \\
+\code{planning/search.py} & BFS, UCS, greedy search, A* & Search \\
+\code{planning/csp.py} & Backtracking, MRV, forward checking & CSP \\
+\code{perception.py} & Cube detection and pose fitting & Perception \\
+\code{agent.py} & Belief, closed loop & Intelligent agents \\
+\code{learning/}, \code{rl/} & Imitation and reinforcement learning & Machine learning \\
+\code{sim.py}, \code{real/} & Simulated and physical arm, same interface & -- \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Testing}
+
+\testCount{} automatic tests run in about a minute. They check, among other things, that every plan is executable and reaches the goal, that A* finds the same cost as uniform-cost search, that the heuristics never exceed the exact cost, that the CSP solutions respect all distances, and that rotated demonstrations solve the task.
+
+\section{Interface to the Physical Arm}
+\label{sec:real}
+
+The agent only needs three functions from a robot: read the joints, send joint commands, and take a picture. A second implementation of these functions drives the SO-101 through LeRobot \citep{lerobot}. It limits joint speed, refuses commands that would push the fingertips into the table, and corrects the sag of the servos under gravity. A calibration routine estimates the camera pose and the zero errors of three joints from pictures of a chessboard.
+
+This path has been tested only in software. The motors were replaced by a stand-in with LeRobot's interface, backed by the simulator with servos at 15\% of the nominal stiffness. The complete stacking task succeeds through this interface. Experiments on the physical arm are the next step.

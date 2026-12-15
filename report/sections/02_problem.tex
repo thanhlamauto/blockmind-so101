@@ -1,0 +1,39 @@
+\chapter{Problem Formulation}
+\label{chap:problem}
+
+\section{States and Actions}
+
+Let $B$ be the set of cubes and $S$ the set of table slots. A state is a set of ground atoms under the closed-world assumption, built from five predicates: \code{on(b,x)}, \code{clear(x)}, \code{level(x,i)}, \code{at(b,s)} and the static \code{reach(s,j)}. Here $b \in B$, $x \in B \cup S$ and $s \in S$. The atom \code{at(b,s)} records the slot at the bottom of the tower that contains $b$, and \code{reach(s,j)} states that the arm can place a cube at level $j$ above slot $s$.
+
+There is one operator schema, \code{move(b,x,y)}, in the style of STRIPS \citep{fikes1971strips}:
+
+\begin{table}[H]
+\centering
+\caption{The operator \code{move(b,x,y)}: take cube $b$ off $x$ and put it on $y$, with $b \neq y$ and $x \neq y$.}
+\label{tab:move}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Preconditions & \code{on(b,x)}, \code{clear(b)}, \code{clear(y)}, \code{level(b,i)}, \code{level(y,h)}, \code{succ(h,j)},\\
+ & \code{at(b,s)}, \code{at(y,t)}, \code{reach(t,j)} \\
+Add list & \code{on(b,y)}, \code{clear(x)}, \code{level(b,j)}, \code{at(b,t)} \\
+Delete list & \code{on(b,x)}, \code{clear(y)}, \code{level(b,i)}, \code{at(b,s)} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Two physical limits are encoded purely as facts. Only \code{succ(0,1)}, \code{succ(1,2)} and \code{succ(2,3)} exist, so a fourth level cannot be built. If the arm cannot reach level 3 above some slot, the fact \code{reach(s,3)} is missing, and the planner moves the base of the tower to a better slot before it continues. This is a small instance of combined task and motion planning \citep{garrett2021tamp}.
+
+\section{Goal, Cost and Size}
+
+A goal is a set of \code{on} atoms. Goals that contain a cycle, two supports for one cube, or two cubes on one support are rejected before the search starts. The cost of a move is
+\begin{equation}
+c(\texttt{move}(b,x,y)) = 1 + 0.25\,\lvert \theta_{s} - \theta_{t} \rvert ,
+\label{eq:cost}
+\end{equation}
+where $\theta_s$ and $\theta_t$ are the directions of the source and target slots seen from the base of the arm, in radians. Every move costs at least 1, which is what the admissibility arguments in \autoref{sec:heur} need.
+
+Finding shortest plans in Blocks World is NP-hard in general \citep{gupta1992blocks}. With five cubes and five slots, uniform-cost search already expands \ucsFive{} states on average (\autoref{sec:exp-search}).
+
+\section{What Is Assumed}
+
+Cubes have known size and distinct colours. Towers that already exist at the start are named by the user, because a cube under another cube cannot be identified reliably from above. Everything else, including positions, orientations and heights, is measured.

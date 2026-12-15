@@ -1,0 +1,94 @@
+\chapter{The Agent}
+\label{chap:method}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=9mm and 8mm, >=Latex,
+    box/.style={draw=#1, very thick, rounded corners=3pt, minimum height=13mm, text width=27mm, align=center, font=\small, fill=#1!7},
+    lab/.style={font=\footnotesize, text=black!65, align=center}]
+\node[box=cblue] (see) {\textbf{Look}\\colour + outline fit};
+\node[box=cblue, right=of see] (belief) {\textbf{Belief}\\towers and poses};
+\node[box=corange, right=of belief] (csp) {\textbf{CSP}\\choose free slots};
+\node[box=corange, right=of csp] (plan) {\textbf{A* search}\\cheapest plan};
+\node[box=caqua, below=14mm of plan] (act) {\textbf{Act}\\one pick and place};
+\node[box=caqua, left=of act] (ik) {\textbf{Inverse kinematics}\\reachability};
+\node[lab, below=17mm of see] (cam) {wrist camera,\\joint encoders};
+\draw[->, thick] (cam) -- (see);
+\draw[->, thick] (see) -- (belief);
+\draw[->, thick] (belief) -- (csp);
+\draw[->, thick] (csp) -- (plan);
+\draw[->, thick] (plan) -- node[lab, right] {first\\move} (act);
+\draw[->, thick] (ik) -- (act);
+\draw[->, thick] (ik) -- node[lab, left] {\code{reach}} (csp);
+\draw[->, thick] (act.south) -- ++(0,-5mm) -| node[lab, pos=0.25, below] {look again after every move; plan again if the belief had to change} ([xshift=4mm]cam.south);
+\end{tikzpicture}
+\caption{The closed loop of the agent. Blue: perception, orange: reasoning, green: motion.}
+\label{fig:loop}
+\end{figure}
+
+\section{Perception and Belief}
+\label{sec:perception}
+
+The arm moves the wrist camera through five poses, 26\,cm above the table, that together cover the workspace. The camera pose in each picture follows from the joint angles. Colour thresholds in HSV space give one blob per cube. To get a pose from a blob, the program projects a 25\,mm cube into the image and moves it until its outline overlaps the blob best. The overlap, measured as intersection over union (IoU), has three uses: its maximum gives the position and orientation, a low value rejects blobs that are not cubes, and comparing it for levels 1 to 3 tells how high the cube stands, because higher cubes look larger.
+
+The belief stores every tower with its position. After each look, a cube that is not where it should be is removed from its tower and located again. Cubes hidden under other cubes keep their believed place. This is how the agent handles partial observability.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.96\textwidth]{figures/scene.png}
+\caption{Left: the simulated SO-101 with a finished tower. Right: wrist camera pictures from one look around the table. White outlines are the cubes fitted by the program.}
+\label{fig:scene}
+\end{figure}
+
+\section{Choosing Free Slots as a CSP}
+\label{sec:csp}
+
+The planner needs empty places on the table to park cubes. Where they can be depends on the current layout, so the program chooses them anew for every plan. Each free slot is a variable. Its domain is the set of grid points, 2\,cm apart, where inverse kinematics finds a solution. Any two slots, and any slot and tower, must be at least 6.5\,cm apart so that the open gripper fits between them. The problem is solved by backtracking search with the minimum-remaining-values (MRV) rule and forward checking \citep{haralick1980csp}.
+
+\section{Planning by Heuristic Search}
+\label{sec:heur}
+
+Successor states are generated from the operator schema by unification: the preconditions are matched one by one against the facts of the state, and each complete substitution gives one action. All algorithms share this code. Best-first search orders the frontier by $w_g\,g(n) + w_h\,h(n)$; the weights $(1,0)$, $(0,1)$ and $(1,1)$ give uniform-cost search, greedy search and A* \citep{hart1968astar}. Nodes are reopened when a cheaper path is found, so A* is optimal for every admissible heuristic, even an inconsistent one. Breadth-first search is included as a baseline.
+
+Four heuristics are compared:
+
+\begin{itemize}
+    \item \textbf{Goal count}: the number of goal atoms that do not hold. A move adds one \code{on} atom and costs at least 1, so this is admissible.
+    \item $\mathbf{h_{\max}}$ and $\mathbf{h_{add}}$: costs in the relaxed problem without delete lists, combined by maximum or by sum \citep{bonet2001hsp}. The first is admissible, the second is not.
+    \item \textbf{Towers}: our heuristic for this domain, defined below.
+\end{itemize}
+
+\paragraph{The tower heuristic.} Let $\mathrm{sup}(b)$ be what cube $b$ stands on now and $\mathrm{want}(b)$ its support in the goal, if it has one. Cube $b$ \emph{must move} if $\mathrm{want}(b)$ exists and differs from $\mathrm{sup}(b)$, or if $\mathrm{sup}(b)$ must move. Slots never move. Then
+\begin{equation}
+h_{\mathrm{tow}}(s) = \sum_{b\ \text{must move}} \bigl( 1 + [\,\mathrm{want}(b)\ \text{must move and}\ b\ \text{is above}\ \mathrm{want}(b)\ \text{in}\ s\,] \bigr).
+\label{eq:htow}
+\end{equation}
+
+\paragraph{Claim.} $h_{\mathrm{tow}}$ never overestimates the cost of reaching the goal.
+
+\paragraph{Proof.} Every action moves exactly one cube and costs at least 1, so it is enough to bound the number of times each cube moves. If $\mathrm{want}(b) \neq \mathrm{sup}(b)$, cube $b$ has to move at least once. If $\mathrm{sup}(b)$ has to move, it must first become clear, so $b$ has to leave it, which is again at least one move. Now let $y = \mathrm{want}(b)$ also be a cube that must move, with $b$ above $y$ in $s$. Cube $y$ cannot move before $b$ has left its place above $y$; this is one move of $b$. While $y$ moves, it is clear, so $b$ is not on it. Since $b$ must be on $y$ in the goal, $b$ has to move again after the last move of $y$. That makes two moves of $b$. Summing over all cubes gives \autoref{eq:htow}. \hfill$\square$
+
+The tests of the program also check this claim numerically: for states of random problems, the heuristic is compared with the exact cost found by uniform-cost search.
+
+\section{Acting and Looking Again}
+
+A pick-and-place consists of joint-space moves through a few waypoints computed by damped least-squares inverse kinematics. The gripper comes down next to the cube with 7\,mm of clearance on the side of the fixed finger, then moves sideways until the finger touches the cube, and only then closes. Between places, the cube is carried above the height of a three-cube tower.
+
+After every move the agent looks again (\autoref{alg:loop}). If the belief had to be changed or the move failed, the rest of the old plan is thrown away and a new plan is made from the corrected state.
+
+\begin{algorithm}[H]
+\caption{Closed-loop block stacking}
+\label{alg:loop}
+\begin{algorithmic}[1]
+\STATE $belief \leftarrow$ \textsc{Look}(); $plan \leftarrow$ \textsc{Plan}($belief$, $goal$)
+\WHILE{$plan$ is not empty}
+    \STATE $a \leftarrow$ first action of $plan$; remove it from $plan$
+    \STATE $ok \leftarrow$ \textsc{Execute}($a$); $expected \leftarrow$ \textsc{Apply}($a$, $belief$)
+    \STATE $belief \leftarrow$ \textsc{Correct}($expected$, \textsc{Look}())
+    \IF{\NOT $ok$ \OR $belief \neq expected$}
+        \STATE $plan \leftarrow$ \textsc{Plan}($belief$, $goal$)
+    \ENDIF
+\ENDWHILE
+\RETURN whether $goal$ holds in $belief$
+\end{algorithmic}
+\end{algorithm}

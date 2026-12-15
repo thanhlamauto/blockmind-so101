@@ -1,0 +1,62 @@
+[
+ {
+  "policy": "lift_none_s0",
+  "test": "nominal",
+  "success": 200,
+  "trials": 200,
+  "ci95": [
+   0.9811539940816792,
+   1.0
+  ]
+ },
+ {
+  "policy": "lift_none_s0",
+  "test": "randomised",
+  "success": 196,
+  "trials": 200,
+  "ci95": [
+   0.9497121344948062,
+   0.9921956998236059
+  ]
+ },
+ {
+  "policy": "lift_none_s0",
+  "test": "outside the training range",
+  "success": 195,
+  "trials": 200,
+  "ci95": [
+   0.9428208558483829,
+   0.9892754385292123
+  ]
+ },
+ {
+  "policy": "lift_random_s0",
+  "test": "nominal",
+  "success": 200,
+  "trials": 200,
+  "ci95": [
+   0.9811539940816792,
+   1.0
+  ]
+ },
+ {
+  "policy": "lift_random_s0",
+  "test": "randomised",
+  "success": 198,
+  "trials": 200,
+  "ci95": [
+   0.9642775148038205,
+   0.9972533993962251
+  ]
+ },
+ {
+  "policy": "lift_random_s0",
+  "test": "outside the training range",
+  "success": 195,
+  "trials": 200,
+  "ci95": [
+   0.9428208558483829,
+   0.9892754385292123
+  ]
+ }
+]

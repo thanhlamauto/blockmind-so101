@@ -1,0 +1,21 @@
+\appendix
+\chapter{How to Run the Program}
+
+\begin{lstlisting}
+pip install -r requirements.txt
+python -m pytest -q tests
+python scripts/run_task.py --goal blue,green,red --video out.mp4
+python scripts/bench_search.py          # search and CSP
+python scripts/bench_perception.py      # perception
+python scripts/bench_agent.py           # the whole agent
+python scripts/train_bc.py data         # imitation: demonstrations
+python scripts/train_bc.py steps        # imitation: inference cost
+python scripts/self_improve.py          # learning from failures
+python scripts/train_rl.py train --dr none
+python scripts/train_rl.py train --dr random \
+       --init results/policies/lift_none_s0.pt
+python scripts/train_rl.py test
+python scripts/export_results.py && python scripts/make_figures.py
+\end{lstlisting}
+
+\code{-{}-goal} lists a tower from bottom to top. Add \code{-{}-disturb} to let a virtual person move a cube during the task.

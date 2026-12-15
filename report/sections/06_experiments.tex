@@ -1,0 +1,143 @@
+\chapter{Experiments}
+\label{chap:exp}
+
+All experiments ran on two CPU cores without a GPU. Random tasks are generated from fixed seeds, so every method gets the same tasks. Success rates come with 95\% Wilson confidence intervals.
+
+\section{Search Algorithms and Heuristics}
+\label{sec:exp-search}
+
+Each problem has five slots and a random start and goal in which every cube has a fixed place. \autoref{tab:search} reports 20 problems per size, and \autoref{fig:search} shows the growth.
+
+\begin{table}[H]
+\centering
+\caption{Mean number of expanded states, mean time, and number of optimal plans. The relaxation heuristics were not run with five cubes because they are too slow in Python.}
+\label{tab:search}
+\small
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}lrrrrrrrrr@{}}
+\toprule
+ & \multicolumn{3}{c}{3 cubes} & \multicolumn{3}{c}{4 cubes} & \multicolumn{3}{c}{5 cubes} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(l){8-10}
+Algorithm & States & ms & Opt. & States & ms & Opt. & States & ms & Opt. \\
+\midrule
+\searchRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.62\textwidth]{figures/search.pdf}
+\caption{States expanded by three optimal algorithms, on a logarithmic scale.}
+\label{fig:search}
+\end{figure}
+
+Three observations follow. First, with five cubes the tower heuristic reduces the work of uniform-cost search from \ucsFive{} to \towFive{} states, a factor of \speedup{}, and also beats the goal count, which needs \goalFive{}. Second, general heuristics do not pay off here: $h_{\max}$ is admissible but too weak and takes \hmaxMs\,s per problem with four cubes, against \towMsFour\,ms for the tower heuristic. Third, greedy search is the fastest, but only \greedyOpt{} of its 20 plans for five cubes are optimal, and they cost \greedyRatio\% more on average. Breadth-first search finds the fewest moves but ignores how far the arm turns, so only \bfsOpt{} of its plans are optimal under \autoref{eq:cost}.
+
+\section{Constraint Satisfaction}
+
+When two free slots are needed, any method is fast. To separate the methods, we use harder problems: half of the slots only have to hold one cube, the other half must allow a full tower and have fewer possible places. The distance between slots is 7.5\,cm, and each method may try at most 20\,000 assignments.
+
+\begin{table}[H]
+\centering
+\caption{Solved problems out of 20 and, in parentheses, the median number of assignments tried, by number of slots.}
+\label{tab:csp}
+\small
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Method & 4 & 6 & 7 & 8 & 9 \\
+\midrule
+\cspRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+The order of the variables matters most. With nine slots, plain backtracking solves \cspPlainNine{} of 20 problems and forward checking alone \cspFcNine{}, because both start with the easy slots and take the space that the difficult ones need. MRV starts with the difficult slots and solves all \cspMrvNine{}. Forward checking then adds speed: the median falls from \cspMrvMed{} assignments with MRV alone to \cspBothMed{} with both.
+
+\section{Perception}
+
+In 40 random scenes with five cubes, the agent looked around once and located the top cube of every pile. All \percN{} cubes were found. The median position error is \percMm\,mm and the largest \percMax\,mm; 95\% of the orientation errors are below \percDeg$^\circ$, and the height was correct in every case. These values are a best case, because the simulated camera has exactly known parameters.
+
+\section{The Whole Agent, with and without Interference}
+\label{sec:exp-agent}
+
+Fifty random tasks with four cubes are run under four conditions. With \emph{interference}, a random uncovered cube is taken to a random free place after the first move. The \emph{closed-loop} agent looks after every move; the \emph{open-loop} agent executes its first plan to the end. Success is decided by the simulator's true state, not by the agent's belief.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.66\textwidth]{figures/agent.pdf}
+\caption{Finished tasks out of 50 with 95\% confidence intervals.}
+\label{fig:agent}
+\end{figure}
+
+Without interference both agents finish \agentCalmOpen{} and \agentCalmClosed{} of 50 tasks, so feedback is not needed when nothing unexpected happens. With interference the open-loop agent drops to \agentDistOpen{} of 50 (\agentDistOpenCI), while the closed-loop agent still finishes \agentDistClosed{} (\agentDistClosedCI). The open-loop successes are luck: in 17 of these 18 tasks, the moved cube was needed neither for the rest of the plan nor for the goal. When it was needed, the open-loop agent finished 1 of 33 tasks.
+
+\paragraph{A failure that improved the design.} In an early version, both agents failed in about one of ten tasks even without interference. The planner had chosen to finish towers at places where the arm cannot reach the third level, and the closed-loop agent repeated the same impossible plan. Adding the fact \code{reach(s,j)} to the state (\autoref{chap:problem}) removed this kind of failure: the planner now moves such a tower first.
+
+\section{Imitation Learning}
+\label{sec:exp-bc}
+
+Each policy is trained for 6\,000 steps and tested on the same 100 new scenes. A trial counts as a success if the cube lies within 15\,mm of the target and has been released.
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}{0.495\textwidth}\includegraphics[width=\textwidth]{figures/demos.pdf}\caption{Number of demonstrations}\label{fig:demos}\end{subfigure}\hfill
+\begin{subfigure}{0.495\textwidth}\includegraphics[width=\textwidth]{figures/steps.pdf}\caption{Network evaluations per chunk}\label{fig:steps}\end{subfigure}
+\caption{Success of the imitation policies. In (b), one flow-matching policy with 200 demonstrations is tested on 200 scenes with different ways to integrate \autoref{eq:fm}.}
+\label{fig:bc}
+\end{figure}
+
+\paragraph{Data.} Flow matching needs about 50 demonstrations: success rises from \bcTen\% with 10 to \bcFifty\% with 50 and then stays near 80\%. Rotated demonstrations help when data is scarce (\bcRotTen\% instead of \bcTen\% with 10 demonstrations) and make no clear difference from 50 on.
+
+\paragraph{Simple regression is better here.} With 200 demonstrations, plain regression succeeds in \bcMse\% of the scenes and flow matching in \bcTwoHundred\%. This fits the task. Flow matching is made for data in which the same situation is solved in several different ways. Our teacher is a program that always acts the same way, so there is nothing to choose between, and the random starting noise of flow matching only adds error. We expect this to change with human demonstrations.
+
+\paragraph{Inference cost.} Three Euler steps (\stepsThree\%) are as good as ten (\stepsTen\%), while one step fails (\stepsOne\%). We also tried to save evaluations within a ten-step integration by reusing the last velocity or extrapolating it linearly. With five evaluations, both (\reuseTwo\% and \linearTwo\%) match five ordinary steps (\stepsFive\%). With two evaluations, reuse equals two ordinary steps (\reuseFive\% and \stepsTwo\%) and extrapolation is worse (\linearFive\%). For this small policy, simply taking fewer steps is the best choice.
+
+\section{Learning from Few Demonstrations}
+\label{sec:exp-few}
+
+The three strategies of \autoref{sec:bc} are compared with three random seeds each. Every policy is tested on the same 200 scenes, which are never used for practice.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.66\textwidth]{figures/improve.pdf}
+\caption{Success of the regression policy by strategy. Large markers are means over three seeds, small dots are single runs.}
+\label{fig:improve}
+\end{figure}
+
+\paragraph{Rotations replace demonstrations.} With 50 demonstrations, rotations raise the mean success from \impRndFifty\% to \impRotFifty\% (single runs: \impRotFiftyRange\%). Without rotations, 100 demonstrations reach \impRndHundred\%. The symmetry is free: it needs neither new demonstrations nor a larger network.
+
+\paragraph{Rescued failures did not help.} We expected the opposite result, but with 100 demonstrations the policy trained on rescues reaches \impOwnHundred\%, compared with \impRndHundred\% for the same number of new scenes. One likely reason is that a rescue starts where the policy got stuck, so it often shows only the last part of the task, or begins in an unusual pose that rarely occurs again. A complete demonstration from a new scene carries more information. We did not test other mixtures of the two.
+
+\section{Reinforcement Learning}
+\label{sec:exp-rl}
+
+Each policy is tested on 200 episodes per condition. An episode counts as a success if the cube is held 6\,cm above its start at the end.
+
+\begin{table}[H]
+\centering
+\caption{Success rate (\%) for lifting a cube under the conditions of \autoref{tab:dr}.}
+\label{tab:rl}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Training physics & Nominal & Randomised & Harder test \\
+\midrule
+Nominal only & \rlNoneNom & \rlNoneRand & \rlNoneWide \\
+Nominal, then randomised & \rlDrNom & \rlDrRand & \rlDrWide \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.66\textwidth]{figures/rl.pdf}
+\caption{Lifting success when the policy receives a noisy cube position. Both policies use nominal physics here.}
+\label{fig:rl}
+\end{figure}
+
+PPO learns to grasp and lift the cube reliably without any demonstration. Randomisation, however, brings no measurable benefit in \autoref{tab:rl}: the policy that only knew nominal physics already succeeds in the harder test.
+
+To find out where the policies break, we then changed one parameter at a time, far beyond the training range: friction down to 10\%, servo stiffness down to 2.5\%, cube mass up to 20 times, and joint zero errors up to 0.24\,rad. Success stays at \rlOtherMin\% or higher in every case. The policy sees the cube relative to its own gripper ten times per second and corrects itself, and the simulated servos are strong enough for a light cube even when they are weakened. Only the error of the cube position matters (\autoref{fig:rl}). With 20\,mm of noise the success falls to \rlNoneNoiseTwenty\%, and to \rlDrNoiseTwenty\% after randomised training. For the physical arm this suggests that accurate perception deserves more attention than an accurate physical model.
+
+\paragraph{A wrong result that we corrected.} Our first test showed 0 successes in 200 episodes on the harder physics, which looked like a strong argument for randomisation. The cause was an error in our own code: after a change of the cube mass, constants that the simulator derives from it were not recomputed, and the simulation became unstable. After the correction, the difference disappeared.
+

@@ -1,0 +1,122 @@
+\documentclass[a4paper,10pt]{report}
+
+\usepackage{fontspec}
+\usepackage[english]{babel}
+\usepackage[left=2.00cm,right=2.00cm,top=2.00cm,bottom=2.00cm]{geometry}
+\linespread{1.06}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage[table]{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,calc}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{makecell}
+\usepackage{longtable}
+\usepackage{tabularx}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{algorithm}
+\usepackage{algorithmic}
+\usepackage{listings}
+\usepackage{enumitem}
+\usepackage{url}
+\usepackage{microtype}
+\usepackage{etoolbox}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[
+    bookmarks,
+    hidelinks,
+    colorlinks=true,
+    urlcolor=blue,
+    citecolor=blue,
+    linkcolor=black
+]{hyperref}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+\usepackage{titlesec}
+
+\input{metadata}
+
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\algorithmautorefname}{Algorithm}
+\definecolor{cblue}{HTML}{257DE0}
+\definecolor{corange}{HTML}{F47230}
+\definecolor{caqua}{HTML}{00B894}
+\input{results}
+
+\setlength{\parindent}{1.25em}
+\setlength{\parskip}{0.10em}
+\setlist{nosep,leftmargin=*}
+\setcounter{secnumdepth}{3}
+\setcounter{tocdepth}{2}
+\raggedbottom
+\makeatletter
+\patchcmd{\chapter}{\if@openright\cleardoublepage\else\clearpage\fi}{}{}{}
+\makeatother
+\titleformat{\chapter}[hang]{\normalfont\huge\bfseries}{\thechapter}{1em}{}
+\titlespacing*{\chapter}{0pt}{1.8em plus 0.3em minus 0.1em}{0.9em}
+\titlespacing*{\section}{0pt}{1.35em plus 0.2em minus 0.1em}{0.60em}
+\titlespacing*{\subsection}{0pt}{0.95em plus 0.15em minus 0.1em}{0.45em}
+\captionsetup{skip=4pt}
+\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\floatsep}{6pt plus 2pt minus 2pt}
+\setlength{\intextsep}{6pt plus 2pt minus 2pt}
+
+\lstset{
+    basicstyle=\ttfamily\small,
+    breaklines=true,
+    frame=single,
+    columns=fullflexible,
+    keepspaces=true
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\textbf{\coursecode{} - \shorttitle}}
+\rhead{\thepage}
+\setlength{\headheight}{14.5pt}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\begin{document}
+\hypersetup{pageanchor=false}
+\begingroup
+    \pagestyle{empty}
+    \input{titlepage}
+\endgroup
+
+\clearpage
+\hypersetup{pageanchor=true}
+\pagenumbering{roman}
+\tableofcontents
+
+\clearpage
+\pagenumbering{arabic}
+\pagestyle{fancy}
+
+\input{sections/00_abstract}\par
+\input{sections/01_introduction}\par
+\input{sections/02_problem}\par
+\input{sections/03_method}\par
+\input{sections/04_learning}\par
+\input{sections/05_implementation}\par
+\input{sections/06_experiments}\par
+\input{sections/07_conclusion}\par
+
+\clearpage
+\bibliographystyle{plainnat}
+\begingroup
+\small
+\bibliography{references}
+\endgroup
+
+\input{sections/99_appendix}
+
+\end{document}
