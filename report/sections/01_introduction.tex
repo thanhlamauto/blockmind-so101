@@ -33,7 +33,8 @@ Properties & Partially observable (cubes under other cubes are hidden), sequenti
     \item A complete agent that combines four topics of the course in one working program: logical state representation with STRIPS operators, informed search, constraint satisfaction, and learning.
     \item A task-specific heuristic for Blocks World with table slots and a height limit, with a proof of admissibility and a comparison against five alternatives.
     \item An experiment that measures the value of closed-loop behaviour: with interference, the agent finishes \agentDistClosed{} of 50 tasks when it looks after every move and \agentDistOpen{} of 50 when it does not.
+    \item First measurements on the physical SO-101, which show where simulation and reality differ: joint zero offsets that move the fingertips by about 2.5\,cm in height, and colour ranges that fail on real paint and light.
     \item A study of learning from few demonstrations: how the success of an imitation policy depends on the number of demonstrations, on rotating them, and on whether they come from new scenes or from the policy's own failures. A grasping policy trained by reinforcement learning complements it.
 \end{itemize}
 
-All results in this report were measured in simulation. The program contains an interface to the physical arm, which was tested only against a simulated stand-in for the motors (\autoref{sec:real}).
+The planning and learning results were measured in simulation. \autoref{chap:real} reports the first experiments on the physical arm: bring-up, teleoperation, a check of the kinematic model and colour detection on real pictures. Picking and stacking on the physical arm have not been run yet.

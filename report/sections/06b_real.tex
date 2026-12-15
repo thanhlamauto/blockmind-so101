@@ -1,0 +1,146 @@
+\chapter{Experiments on the Physical Arm}
+\label{chap:real}
+
+The previous chapter measured the agent in simulation. This chapter reports the first sessions with the physical SO-101. They cover bring-up, teleoperation, the choice of camera, a check of the kinematic model and colour detection on real pictures. Picking and stacking on the physical arm have not been run yet; \autoref{tab:real-status} lists what is done and what remains.
+
+\section{Hardware and Procedure}
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}[b]{0.43\textwidth}
+\centering
+\includegraphics[width=\linewidth]{figures/real_setup.jpg}
+\caption{Follower (white) with wrist camera, leader (black, front right) and wooden bars.}
+\end{subfigure}\hfill
+\begin{subfigure}[b]{0.54\textwidth}
+\centering
+\small
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+Follower & SO-101, 6 Feetech STS3215 servos, 12\,V supply \\
+Leader & SO-101, STS3215 servos for 7.4\,V, 5\,V supply \\
+Camera & OV9732 USB camera on the wrist, used at 640$\times$480, 30\,fps \\
+Computer & MacBook with Apple M4, no GPU training \\
+Software & LeRobot 0.7.1 \citep{lerobot}, our \code{real/} interface \\
+Objects & Painted wooden bars, 75$\times$25$\times$14.8\,mm \\
+\bottomrule
+\end{tabularx}
+\caption{Components.}
+\end{subfigure}
+\caption{The physical setup.}
+\label{fig:real-setup}
+\end{figure}
+
+Both arms are factory-assembled, so the servo IDs were already set. We never wrote to servo EEPROM, IDs or baud rates. Every new step first ran a read-only check that sends only PING and READ packets, and no command that moves the arm was run unless a person stood next to the power switch. The physical checks follow a fixed order: read the joints with the motors limp, move each joint by 5$^\circ$, return to a safe pose, calibrate the camera, point at a measured spot, detect bars, and only then pick one bar.
+
+\section{Bring-up: Two Faults on Torque Enable}
+
+\paragraph{Symptom.} The first calibration and teleoperation runs stopped with checksum, parsing and timeout errors, always on the wrist servos (ID~4 and~5) and always when torque was switched on. With torque off, 20 repeated reads of every servo succeeded without a single error.
+
+\paragraph{Cause.} Each servo keeps its last goal position. After the arm had been moved by hand, the stored goal of ID~4 differed from its actual position by 515 encoder ticks, about 45$^\circ$. Switching torque on made the servo jump towards that old goal, and the current spike corrupted the replies on the shared bus.
+
+\paragraph{Fix.} Before torque is enabled, the goal of every servo is set to its present position. Writing the present position never moves a servo. After this change the follower held its pose when torque came on, and teleoperation ran smoothly.
+
+\paragraph{Second fault.} A later run lost one write of this goal (a timeout on ID~3). LeRobot switches torque back on when its configuration block ends, even after an error, so the remaining servos would have been enabled with a stored goal of 0, far outside their range. We now set the goals before that block, with three retries, so that a failed write stops the program before torque is enabled. Read-only checks after the fault showed all six servos with torque off.
+
+\section{Teleoperation}
+
+With the leader arm, a person drives the follower directly. This tests the bus, the calibration of both arms and the camera stream at the same time, and it is how demonstrations for learning would be recorded. \autoref{tab:teleop} gives the timing of a 90-second run with the wrist camera streaming.
+
+\begin{table}[H]
+\centering
+\caption{Teleoperation timing, leader to follower, with the wrist camera on (one run of 89.6\,s).}
+\label{tab:teleop}
+\begin{tabular}{@{}lr@{}}
+\toprule
+Target rate & 60\,Hz \\
+Achieved rate & 59.5\,Hz \\
+Control ticks & 5336 \\
+Ticks over the 16.7\,ms budget & 6 (0.1\%) \\
+Mean work per tick & 3.1\,ms \\
+Worst tick & 180.5\,ms \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The few slow ticks fall at start-up, when the camera and the viewer open. In one earlier session the leader's USB connection dropped after 72\,s, so cables now have strain relief.
+
+\section{Which Camera Is the Wrist Camera}
+
+macOS numbers cameras in the order it finds them, and an iPhone nearby appears as an extra camera (Continuity Camera). The index of the wrist camera therefore changes between sessions. A wrong camera would give the agent pictures of the room, and every later step would fail without an obvious error. The OV9732 delivers at most 1280$\times$720, while the built-in FaceTime camera and an iPhone deliver 1920$\times$1080. When the program opens the wrist camera, it first asks for 1920$\times$1080; if it gets more than 1280 pixels of width, it refuses the camera. In a test, index~0 (the USB camera) was accepted and index~1 (FaceTime) was refused.
+
+\section{Checking the Kinematic Model}
+\label{sec:real-kin}
+
+With the motors limp, a person moves the arm by hand while the program prints the grasp point computed by forward kinematics. The fingertips were placed on the table at a mark 20\,cm in front of the base, pointing down, and the arm was then turned to its left. \autoref{tab:real-kin} compares the readings with the measured position.
+
+\begin{table}[H]
+\centering
+\caption{Forward kinematics on the physical arm. Expected values are measured with a ruler; $z = 0.01$\,m is the grasp point when the fingertips touch the table.}
+\label{tab:real-kin}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Pose & Quantity & Expected & Read \\
+\midrule
+\multirow{4}{*}{\makecell[l]{Fingertips on the table,\\ 20\,cm in front}} & $x$ & 0.20\,m & 0.20--0.21\,m \\
+ & $y$ & 0.00\,m & 0.013\,m \\
+ & $z$ & 0.01\,m & 0.029--0.043\,m \\
+ & Tilt from vertical & 0$^\circ$ & 7--16$^\circ$ \\
+\midrule
+Turned to the left & sign of $\Delta y$ & positive & positive (0.01 $\to$ 0.11\,m) \\
+Folded rest pose (tips on table) & $z$ & 0.01\,m & $-0.015$\,m \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The horizontal position and the direction of the base joint are right. The height is not: at full reach the model places the fingertips about 2.5\,cm above the table, in the folded pose about 2.5\,cm below. Errors of opposite sign at the two ends of the reach point to zero-angle offsets in the shoulder and elbow, which differ between the simulated model and the calibration of this arm. The bars are only 14.8\,mm thick, so this error must be removed before grasping. A least-squares fit to these few readings gives implausibly large offsets (17$^\circ$ at the shoulder), because the arm was held by hand and moved during the readings. The planned fix is to touch three marked points at 15, 20 and 25\,cm and to run the chessboard calibration, which estimates the zero errors of three joints together with the camera pose (\autoref{sec:real}).
+
+\section{Colour Detection on Real Pictures}
+
+\autoref{fig:real-perc} shows a picture from the wrist camera with three bars, segmented first with the colour ranges used in simulation and then with ranges suggested from one pixel inside each bar (\code{tune\_colors.py}).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/real_perception.png}
+\caption{Wrist-camera picture of the physical scene. Left: colour ranges from simulation. Right: ranges tuned from one pixel per bar. White outlines are the regions found.}
+\label{fig:real-perc}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Pixels found per colour in \autoref{fig:real-perc} (image scaled to 640$\times$360).}
+\label{tab:real-perc}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Bar & Simulation ranges & Tuned ranges \\
+\midrule
+Yellow & not found & 8993 px, one region \\
+Pink & 943 px, labelled \emph{purple} & 5248 px, one region \\
+Light blue (cut by the border) & bar, plus the wall (32160 px) & bar, plus the wall (31629 px) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The ranges from simulation fail on real paint and light. The pale yellow is less saturated than any simulated colour and is missed; the pink falls between red and purple. One pixel per bar is enough to fix both. The light-blue wall behind the table has the same hue as the light-blue bar, and no colour range separates them. The detector does reject regions whose outline does not match a block and regions cut by the image border, but a plain backdrop, or not using light blue, is the safer choice. This is the kind of difference between simulation and reality that our simulated experiments could not show.
+
+\section{Status}
+
+\begin{table}[H]
+\centering
+\caption{Steps on the physical arm.}
+\label{tab:real-status}
+\begin{tabularx}{\textwidth}{@{}lXl@{}}
+\toprule
+Step & Result & Status \\
+\midrule
+Read-only servo checks & All 6 servos answer on both arms; IDs and voltages as expected & Done \\
+Calibration of both arms & Joint ranges 178--240$^\circ$, wrist roll a full turn & Done \\
+Teleoperation with camera & 59.5\,Hz, 0.1\% slow ticks & Done \\
+Camera selection & USB camera accepted, FaceTime refused & Done \\
+Kinematic check & $x$, $y$ and direction right; $z$ off by about 2.5\,cm & Done, needs offsets \\
+Colour detection & Works after tuning; wall confused with light blue & Done, needs backdrop \\
+5$^\circ$ joint steps, chessboard calibration, pointing test & -- & Next \\
+Pick one bar, build a tower, interference & -- & Next \\
+\bottomrule
+\end{tabularx}
+\end{table}

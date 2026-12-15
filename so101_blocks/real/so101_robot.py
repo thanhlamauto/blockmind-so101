@@ -128,7 +128,8 @@ class RealRobot:
         """Background reader, so that the 50 Hz control loop never waits for a camera."""
         if name not in self.cams:
             index = self.c.get("camera_index", 0) if name == "wrist" else self.c["extra_cameras"][name]
-            self.cams[name] = CameraStream(index, self.c.get("avfoundation", True))
+            self.cams[name] = CameraStream(index, self.c.get("avfoundation", True),
+                                           max_width=self.c.get("wrist_max_width", 1280) if name == "wrist" else None)
         return self.cams[name]
 
     def capture(self, camera="wrist"):
@@ -147,9 +148,21 @@ class RealRobot:
 class CameraStream:
     """Keeps the newest 640x480 RGB frame of one camera."""
 
-    def __init__(self, index, avfoundation=True):
+    def __init__(self, index, avfoundation=True, max_width=None):
         import cv2
         self.cap = cv2.VideoCapture(index, cv2.CAP_AVFOUNDATION if avfoundation else cv2.CAP_ANY)
+        if max_width:
+            # The USB wrist camera (OV9732) tops out at 1280x720. FaceTime and an iPhone (Continuity Camera)
+            # accept 1920x1080, so a camera that does is not the wrist camera: refuse it.
+            self.cap.set(cv2.CAP_PROP_FRAME_WIDTH, 1920)
+            self.cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 1080)
+            ok, f, t0 = False, None, time.time()
+            while not ok and time.time() - t0 < 3:       # the first reads can come back empty
+                ok, f = self.cap.read()
+            if ok and f.shape[1] > max_width:
+                self.cap.release()
+                raise RuntimeError(f"camera {index} gives {f.shape[1]}x{f.shape[0]}: that is FaceTime or a phone, "
+                                   f"not the USB wrist camera. Set camera_index in robot.json to the USB camera.")
         self.cap.set(cv2.CAP_PROP_FOURCC, cv2.VideoWriter_fourcc(*"MJPG"))
         self.cap.set(cv2.CAP_PROP_FRAME_WIDTH, 640)
         self.cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 480)

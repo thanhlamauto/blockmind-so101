@@ -34,4 +34,4 @@ Module & Purpose & Course topic \\
 
 The agent only needs three functions from a robot: read the joints, send joint commands, and take a picture. A second implementation of these functions drives the SO-101 through LeRobot \citep{lerobot}. It limits joint speed, refuses commands that would push the fingertips into the table, and corrects the sag of the servos under gravity. A calibration routine estimates the camera pose and the zero errors of three joints from pictures of a chessboard.
 
-This path has been tested only in software. The motors were replaced by a stand-in with LeRobot's interface, backed by the simulator with servos at 15\% of the nominal stiffness. The complete stacking task succeeds through this interface. Experiments on the physical arm are the next step.
+This path was first tested in software: the motors were replaced by a stand-in with LeRobot's interface, backed by the simulator with servos at 15\% of the nominal stiffness, and the complete stacking task succeeds through it. \autoref{chap:real} reports the first steps on the physical arm.
