@@ -17,9 +17,17 @@ ASSET = Path(__file__).resolve().parent.parent / "assets" / "so101" / "so101_new
 JOINTS = ["shoulder_pan", "shoulder_lift", "elbow_flex", "wrist_flex", "wrist_roll", "gripper"]
 COLORS = {
     "red": (0.85, 0.12, 0.10), "green": (0.10, 0.62, 0.20), "blue": (0.10, 0.28, 0.85),
-    "yellow": (0.95, 0.78, 0.05), "purple": (0.55, 0.15, 0.70),
+    "yellow": (0.95, 0.78, 0.05), "purple": (0.55, 0.15, 0.70), "sky": (0.33, 0.55, 0.80),
 }
-CUBE = float(os.environ.get("CUBE_MM", 25)) / 1000   # cube edge; set CUBE_MM for 20-35 mm cubes (3-high towers: up to 25 mm)
+# Block size: BLOCK_MM="75,25,15" (length, width, height) for wooden bars, CUBE_MM=22 for other cubes.
+_mm = os.environ.get("BLOCK_MM") or ",".join([os.environ.get("CUBE_MM", "25")] * 3)
+LENGTH, CUBE, HEIGHT = (float(v) / 1000 for v in _mm.split(","))     # CUBE is the side that the gripper closes on
+IS_CUBE = LENGTH == CUBE == HEIGHT
+BLOCK_NAME = f"{1000 * LENGTH:g} x {1000 * CUBE:g} x {1000 * HEIGHT:g} mm"
+GAP = 0.065 if IS_CUBE else LENGTH / 2 + CUBE / 2 + 0.036               # distance between neighbouring towers
+N_SYM = 4 if IS_CUBE else 2                                            # turns that leave a block looking the same
+MAX_H = 3 if IS_CUBE else min(4, int(0.075 / HEIGHT))                 # highest tower
+GRASP_Z = max(HEIGHT / 2, 0.0115)                                     # flat blocks: hold them above their middle
 CTRL_DT = 0.02        # 50 Hz control
 CAM_POS = np.array([0.20, 0.0, 0.62])
 CAM_FOVY = 45.0
@@ -91,12 +99,12 @@ def build_model(blocks: list[str], mesh_collisions: bool = True, timestep: float
     spec.body("gripper").add_camera(name="wrist", pos=WRIST_POS, quat=q,
                                     fovy=2 * np.degrees(np.arctan(240 / WRIST_F)))
     for i, b in enumerate(blocks):
-        body = w.add_body(name=f"block_{b}", pos=[0.2, 0.05 * i, CUBE / 2])
+        body = w.add_body(name=f"block_{b}", pos=[0.2, 0.05 * i, HEIGHT / 2])
         body.add_freejoint(name=f"free_{b}")
-        body.add_geom(name=f"geom_{b}", type=mujoco.mjtGeom.mjGEOM_BOX, size=[CUBE / 2] * 3,
-                      rgba=[*COLORS[b], 1], mass=0.012, friction=[1.0, 0.005, 0.0001], condim=4, **stiff)
+        body.add_geom(name=f"geom_{b}", type=mujoco.mjtGeom.mjGEOM_BOX, size=[CUBE / 2, LENGTH / 2, HEIGHT / 2],
+                      rgba=[*COLORS[b], 1], mass=0.012 if IS_CUBE else 600 * LENGTH * CUBE * HEIGHT, friction=[1.0, 0.005, 0.0001], condim=4, **stiff)
     if targets:
-        w.add_site(name="target", type=mujoco.mjtGeom.mjGEOM_BOX, size=[CUBE / 2, CUBE / 2, 0.0006],
+        w.add_site(name="target", type=mujoco.mjtGeom.mjGEOM_BOX, size=[CUBE / 2, LENGTH / 2, 0.0006],
                    rgba=[0.1, 0.1, 0.1, 0.45], pos=[0.2, 0, 0.0007])
     spec.actuator("gripper").forcerange = [-0.8, 0.8]   # LeRobot also limits gripper torque
     return spec.compile()

@@ -9,13 +9,15 @@ from .perception import detect, merge
 from .planning import blocks as B
 from .planning.csp import choose_slots, grid
 from .planning.search import solve
-from .sim import CUBE
+from .sim import CUBE, GRASP_Z, HEIGHT, IS_CUBE
 from .skills import Skills
 
 PARK_PAN = 1.75       # overhead camera: swings the arm out of view
 # Wrist camera: five poses, 26 cm above the table, that together cover the workspace.
 LOOK = np.array([0.0, -0.95, 0.40, 1.60, -1.57, 0.05])
 LOOK_PANS = (-1.0, -0.5, 0.0, 0.5, 1.0)
+if not IS_CUBE:       # the fingers can hide part of a long bar: open them and take seven pictures
+    LOOK[5], LOOK_PANS = 1.2, tuple(np.linspace(-1.05, 1.05, 7))
 SAME_SPOT = 0.012     # metres; a cube closer than this to its expected place has not moved
 
 
@@ -126,7 +128,7 @@ class Agent:
 
     def _height(self, xy, any_yaw=False):
         n = 0
-        while n < B.MAX_H and self.sk.reachable([*xy, CUBE * (n + 0.5)], any_yaw=any_yaw):
+        while n < B.MAX_H and self.sk.reachable([*xy, HEIGHT * n + GRASP_Z], any_yaw=any_yaw):
             n += 1
         return n
 
@@ -162,13 +164,13 @@ class Agent:
         b, _, y = action.args
         bel = self.belief
         src = next(t for t in bel.towers if b in t)
-        pick = [*bel.xy[src[0]], CUBE * (len(src) - 0.5)]
+        pick = [*bel.xy[src[0]], HEIGHT * (len(src) - 1) + GRASP_Z]
         if y in self.slots:
             dst, base, yaw = None, self.slots[y], None
         else:
             dst = next(t for t in bel.towers if y in t)
             base, yaw = bel.xy[dst[0]], bel.yaw[dst[0]]
-        place = [*base, CUBE * ((len(dst) if dst else 0) + 0.5)]
+        place = [*base, HEIGHT * (len(dst) if dst else 0) + GRASP_Z]
         self.say(f"  {action}")
         self.stats["moves"] += 1
         if not self.sk.pick(pick, bel.yaw[src[-1]]) or not self.sk.holding():
@@ -178,7 +180,7 @@ class Agent:
             # Out of reach: put the cube on a free spot instead of dropping it, then replan.
             self.stats["failed_moves"] += 1
             occupied = [tuple(bel.xy[t[0]]) for t in bel.towers]
-            self.sk.place([*self.free_spots(occupied)[0], CUBE / 2])
+            self.sk.place([*self.free_spots(occupied)[0], GRASP_Z])
             return False
         src.remove(b)
         if not src:
@@ -224,7 +226,7 @@ def true_towers(robot) -> list[list[str]]:
     for b in sorted(P, key=lambda b: P[b][2]):
         for t in out:
             p = P[t[-1]]
-            if np.hypot(*(P[b][:2] - p[:2])) < CUBE * 0.5 and abs(P[b][2] - p[2] - CUBE) < 0.004:
+            if np.hypot(*(P[b][:2] - p[:2])) < CUBE * 0.5 and abs(P[b][2] - p[2] - HEIGHT) < 0.004:
                 t.append(b)
                 break
         else:

@@ -10,9 +10,9 @@ from __future__ import annotations
 
 import numpy as np
 
+from ..sim import MAX_H
 from .strips import Problem, Schema
 
-MAX_H = 3
 MOVE = Schema(
     name="move", params=("?b", "?x", "?y"),
     pre=(("block", "?b"), ("clear", "?b"), ("on", "?b", "?x"), ("clear", "?y"),

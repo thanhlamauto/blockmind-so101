@@ -24,7 +24,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from so101_blocks.agent import LOOK, SAME_SPOT, Agent
 from so101_blocks.real.so101_robot import FakeFollower, RealRobot
 from so101_blocks.scenes import random_spots
-from so101_blocks.sim import CUBE, JOINTS, SimRobot
+from so101_blocks.sim import GRASP_Z, HEIGHT, JOINTS, SimRobot
 
 FPS = 25                                   # every second control tick
 
@@ -71,7 +71,7 @@ def main():
     if a.fake:
         from so101_blocks.perception import Camera
         sim = SimRobot(cubes)
-        sim.reset({"red": (0.17, 0.07, CUBE / 2, 0.2), "blue": (0.19, -0.04, CUBE / 2, 0.5)})
+        sim.reset({"red": (0.17, 0.07, HEIGHT / 2, 0.2), "blue": (0.19, -0.04, HEIGHT / 2, 0.5)})
         robot = RealRobot(cubes, dict(max_speed=1.2), follower=FakeFollower(sim), realtime=False)
         robot.capture = lambda c: (sim.render("wrist"), Camera.wrist(robot.joints()))
         grab = {"wrist": lambda: sim.render("wrist")}
@@ -112,8 +112,8 @@ def main():
                 red, blue = det["red"], det["blue"]
                 sk.move(LOOK, settle=10)
                 robot.on_tick = record
-                ok = sk.pick([*red.xy(1), CUBE / 2], red.yaw(1)) and sk.holding() and \
-                    sk.place([*blue.xy(1), 1.5 * CUBE], blue.yaw(1))
+                ok = sk.pick([*red.xy(1), GRASP_Z], red.yaw(1)) and sk.holding() and \
+                    sk.place([*blue.xy(1), HEIGHT + GRASP_Z], blue.yaw(1))
                 sk.move(LOOK)
                 robot.on_tick = None
                 det = agent.look()
@@ -136,10 +136,10 @@ def main():
             base = red.xy(2)
             p_red = random_spots(1, spots, rng, occupied=[base])[0]
             p_blue = random_spots(1, spots, rng, occupied=[p_red])[0]
-            sk.pick([*base, 1.5 * CUBE], red.yaw(2)) and sk.place([*p_red, CUBE / 2])
+            sk.pick([*base, HEIGHT + GRASP_Z], red.yaw(2)) and sk.place([*p_red, GRASP_Z])
             blue = agent.look().get("blue")
             if blue is not None:
-                sk.pick([*blue.xy(1), CUBE / 2], blue.yaw(1)) and sk.place([*p_blue, CUBE / 2])
+                sk.pick([*blue.xy(1), GRASP_Z], blue.yaw(1)) and sk.place([*p_blue, GRASP_Z])
     except (RuntimeError, KeyboardInterrupt) as e:
         print("stopped:", e or "by you")
     finally:

@@ -13,14 +13,15 @@ import cv2
 import numpy as np
 from scipy.optimize import minimize
 
-from .sim import CAM_FOVY, CAM_POS, CUBE, WRIST_F, WRIST_POS, WRIST_R
+from .sim import CAM_FOVY, CAM_POS, CUBE, HEIGHT, LENGTH, MAX_H, N_SYM, WRIST_F, WRIST_POS, WRIST_R
 
-# OpenCV HSV: hue 0-179. Tune with scripts/tune_colors.py under your own lights.
+# OpenCV HSV: hue 0-179. "hsv" in robot.json replaces ranges that do not fit your light (scripts/tune_colors.py).
 HSV = {
     "red": [((0, 130, 60), (7, 255, 255)), ((172, 130, 60), (179, 255, 255))],
     "yellow": [((20, 120, 90), (34, 255, 255))],
-    "green": [((45, 90, 40), (85, 255, 255))],
+    "green": [((36, 90, 40), (85, 255, 255))],
     "blue": [((100, 120, 50), (128, 255, 255))],
+    "sky": [((95, 60, 95), (116, 200, 255))],          # light blue; do not use it together with blue
     "purple": [((133, 80, 40), (165, 255, 255))],
 }
 
@@ -77,7 +78,7 @@ class Detection:
     def fit(self, level: int):
         """(x, y, yaw, IoU) if this cube is the `level`-th of a tower (1 = on the table)."""
         if level not in self._fit:
-            z, cam = level * CUBE, self.cam
+            z, cam = level * HEIGHT, self.cam
             uv, area = hull_centroid(self.hull)
             seen = cam.to_world(uv, z)
 
@@ -86,7 +87,7 @@ class Detection:
                 inter = cv2.intersectConvexConvex(poly, self.hull)[0]
                 return inter / (cv2.contourArea(poly) + area - inter + 1e-9)
             best = None
-            for yaw in np.linspace(0, np.pi / 2, 6, endpoint=False):
+            for yaw in np.linspace(0, 2 * np.pi / N_SYM, 24 // N_SYM, endpoint=False):
                 xy = seen.copy()
                 for _ in range(3):
                     xy += seen - cam.to_world(hull_centroid(cam.project(cube_corners(xy, z, yaw)))[0], z)
@@ -102,7 +103,7 @@ class Detection:
 
     def level(self) -> int:
         """Height in cubes, judged from apparent size."""
-        return 1 + int(np.argmax([self.fit(n)[3] for n in (1, 2, 3)]))
+        return 1 + int(np.argmax([self.fit(n)[3] for n in range(1, MAX_H + 1)]))
 
     def xy(self, level: int):
         return np.array(self.fit(level)[:2])
@@ -112,9 +113,9 @@ class Detection:
 
 
 def cube_corners(xy, z_top, yaw):
-    c, s, h = np.cos(yaw), np.sin(yaw), CUBE / 2
+    c, s, h, k = np.cos(yaw), np.sin(yaw), CUBE / 2, LENGTH / 2
     return np.array([[xy[0] + c * a - s * b, xy[1] + s * a + c * b, z]
-                     for z in (z_top, z_top - CUBE) for a, b in ((-h, -h), (h, -h), (h, h), (-h, h))])
+                     for z in (z_top, z_top - HEIGHT) for a, b in ((-h, -k), (h, -k), (h, k), (-h, k))])
 
 
 def hull_centroid(pts):
@@ -146,12 +147,12 @@ def detect(rgb: np.ndarray, colors, cam: Camera, min_area=250.0, min_iou=0.7) ->
 
 
 def merge(views: list[dict[str, Detection]]) -> dict[str, Detection]:
-    """Several views: keep the detection nearest to the image centre, where calibration is best."""
+    """Several views: keep a clear one (a finger may hide part of a block), and among the clear
+    ones the one nearest to the image centre, where calibration is best."""
     out = {}
-    for dets in views:
-        for c, d in dets.items():
-            def off(e):
-                return np.linalg.norm(hull_centroid(e.hull)[0] - e.cam.K[:2, 2])
-            if c not in out or off(d) < off(out[c]):
-                out[c] = d
+    for c in {c for dets in views for c in dets}:
+        seen = [(d.fit(d.level())[3], np.linalg.norm(hull_centroid(d.hull)[0] - d.cam.K[:2, 2]), i, dets[c])
+                for i, dets in enumerate(views) if c in dets for d in [dets[c]]]
+        best = max(s[0] for s in seen)
+        out[c] = min((s for s in seen if s[0] > best - 0.04), key=lambda s: s[1])[3]
     return out

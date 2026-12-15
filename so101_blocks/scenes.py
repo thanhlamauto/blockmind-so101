@@ -6,7 +6,9 @@ import math
 import numpy as np
 
 from .planning.blocks import MAX_H
-from .sim import CUBE
+from .sim import GAP, HEIGHT, N_SYM
+
+TURN = np.pi / N_SYM                 # largest angle by which a block can be turned before it looks the same
 
 
 def wilson(k, n, z=1.96):
@@ -30,7 +32,7 @@ def random_piles(names, rng, p_stack=0.35):
     return piles
 
 
-def random_spots(n, candidates, rng, gap=0.068, occupied=()):
+def random_spots(n, candidates, rng, gap=GAP + 0.003, occupied=()):
     cand = np.array(candidates)
     for _ in range(500):
         pts = [np.asarray(o, float) for o in occupied]
@@ -52,9 +54,9 @@ def random_task(robot, candidates, rng):
         goal = [t for t in random_piles(robot.blocks, rng, 0.75) if len(t) > 1]
     poses = {}
     for t, p in zip(start, random_spots(len(start), candidates, rng)):
-        yaw = rng.uniform(-np.pi / 4, np.pi / 4)
+        yaw = rng.uniform(-TURN, TURN)
         for h, b in enumerate(t):
-            poses[b] = (p[0], p[1], CUBE * (h + 0.5), yaw)
+            poses[b] = (p[0], p[1], HEIGHT * (h + 0.5), yaw)
     robot.reset(poses)
     return start, goal
 
@@ -69,7 +71,7 @@ def disturb(robot, candidates, rng):
     b = t[-1]
     occ = [robot.block_pose(u[0])[0][:2] for u in towers if u != [b]]
     x, y = random_spots(1, candidates, rng, occupied=occ)[0]
-    robot.set_block(b, x, y, CUBE / 2, rng.uniform(-np.pi / 4, np.pi / 4))
+    robot.set_block(b, x, y, HEIGHT / 2, rng.uniform(-TURN, TURN))
     a = robot.m.joint(f"free_{b}").dofadr[0]
     robot.d.qvel[a:a + 6] = 0
     mujoco.mj_forward(robot.m, robot.d)

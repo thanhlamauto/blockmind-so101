@@ -17,11 +17,17 @@ python scripts/setup_robot.py --camera 0
 
 Nếu nó không tìm ra, tự điền `port` và `id` trong `robot.json` theo mẫu `robot.example.json`.
 
-Cần: khối lập phương **20–25 mm**, mỗi khối một màu (đỏ, xanh lá, xanh dương, vàng, tím), mặt bàn phẳng màu trung tính, đế tay máy đặt ngang mặt bàn.
+### Đồ vật để xếp
 
-Không có khối: `python scripts/print_cubes.py` tạo `cubes.pdf`, in ở tỉ lệ 100% bằng giấy dày, cắt, gấp, nhét giấy vào trong cho cứng rồi dán.
+**Thanh rút gỗ nhiều màu** (khuyên dùng): đo một thanh, rồi đặt kích thước **một lần cho mỗi cửa sổ Terminal**, theo thứ tự dài, rộng, cao (mm):
 
-Khối không đúng 25 mm thì đặt kích thước trước **mọi** lệnh, ví dụ `CUBE_MM=22 python scripts/real_check.py 6`. Khối 30 mm vẫn gắp được nhưng chỉ xếp được 2 tầng.
+```bash
+export BLOCK_MM=75,25,15
+```
+
+Dùng mỗi màu một thanh: `red`, `green`, `yellow`, `sky` (xanh da trời). Đặt nằm, mặt to úp xuống bàn, cách nhau ít nhất 9 cm, trong vòng cung cách đế 13–22 cm. Bàn màu trơn, không trùng màu gỗ.
+
+**Khối lập phương**: 25 mm thì không cần đặt gì; cỡ khác dùng `export CUBE_MM=22`. Trên 25 mm chỉ xếp được 2 tầng. Không có khối thì in: `python scripts/print_cubes.py`.
 
 ## 2. Kiểm tra từng bước
 
@@ -35,16 +41,16 @@ Thêm `--fake` để tập trước với robot giả lập.
 | `python scripts/calibrate_wrist_camera.py --print-board` | In `board.pdf` ở tỉ lệ 100%, mỗi ô 18 mm. Không có máy in: mở toàn màn hình trên iPad đặt nằm trên bàn |
 | `python scripts/calibrate_wrist_camera.py` | Sai số dưới 1.5 px, kết quả tự ghi vào `robot.json`. Dùng iPad thì thêm `--square-mm` (đo bằng thước) và `--thickness` (bề dày iPad, tính bằng mét) |
 | `python scripts/real_check.py 4 --xy 0.20 0.00` | Đầu kẹp dừng trên đúng điểm bạn đo bằng thước, lệch dưới 5 mm |
-| `python scripts/real_check.py 5 --cubes red,blue` | Viền trắng trong `results/look/*.jpg` ôm sát khối |
+| `python scripts/real_check.py 5 --cubes red,green,yellow,sky` | Viền trắng trong `results/look/*.jpg` ôm sát từng thanh |
 | `python scripts/real_check.py 6 --cubes red` | Gắp và đặt được một khối |
 
-Nếu bước 1 sai chiều ở khớp nào, đặt `"sign": {"tên_khớp": -1}` trong `robot.json`. Nếu bước 5 không thấy khối, chỉnh khoảng màu `HSV` trong `so101_blocks/perception.py`.
+Nếu bước 1 sai chiều ở khớp nào, đặt `"sign": {"tên_khớp": -1}` trong `robot.json`. Nếu bước 5 không thấy thanh nào đó: `python scripts/tune_colors.py results/look/raw3.png --at red:310,200` (điểm ảnh nằm trong thanh), rồi chép dòng `"hsv"` nó in ra vào `robot.json`.
 
 ## 3. Xếp tháp
 
 ```bash
-python scripts/run_task.py --real --goal blue,red,green           # chỉ in kế hoạch
-python scripts/run_task.py --real --live --goal blue,red,green    # tay máy chuyển động
+python scripts/run_task.py --real --goal sky,yellow,green,red           # chỉ in kế hoạch
+python scripts/run_task.py --real --live --goal sky,yellow,green,red    # tay máy chuyển động
 ```
 
 ## 4. Tự thu dữ liệu, không cần tay leader

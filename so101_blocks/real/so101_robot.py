@@ -22,7 +22,7 @@ from pathlib import Path
 import numpy as np
 
 from ..kinematics import Kinematics
-from ..perception import Camera
+from ..perception import HSV, Camera
 from ..sim import CTRL_DT, JOINTS
 
 GRIP_LO, GRIP_HI = -0.1745, 1.7453            # model angle at LeRobot 0 and 100
@@ -38,6 +38,8 @@ class RealRobot:
         self.blocks, self.live, self.realtime = list(blocks), live, realtime
         c = json.load(open(config)) if isinstance(config, (str, Path)) else dict(config)
         self.c = c
+        for name, ranges in c.get("hsv", {}).items():            # colour ranges tuned for your own light
+            HSV[name] = [tuple(map(tuple, r)) for r in ranges]
         self.offset = np.radians([c.get("offset_deg", {}).get(j, 0.0) for j in JOINTS])
         self.sign = np.array([c.get("sign", {}).get(j, 1) for j in JOINTS], float)
         self.max_speed = c.get("max_speed", 1.0)                 # rad/s

@@ -20,7 +20,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from so101_blocks.agent import Agent, goal_true, true_towers
 from so101_blocks.planning import blocks as B
 from so101_blocks.scenes import disturb, random_spots
-from so101_blocks.sim import CUBE, SimRobot
+from so101_blocks.sim import BLOCK_NAME, HEIGHT, SimRobot
 
 
 def tower(s):
@@ -42,6 +42,7 @@ def main():
     a = ap.parse_args()
     cubes = a.cubes or sorted({c for t in a.goal + a.stack for c in t})
 
+    print("block size:", BLOCK_NAME)
     if a.real:
         from so101_blocks.real.so101_robot import RealRobot
         if not a.live:
@@ -72,7 +73,7 @@ def main():
     poses = {}
     for t, p in zip(piles, random_spots(len(piles), cand, rng)):
         yaw = rng.uniform(-0.7, 0.7)
-        poses |= {b: (p[0], p[1], CUBE * (h + 0.5), yaw) for h, b in enumerate(t)}
+        poses |= {b: (p[0], p[1], HEIGHT * (h + 0.5), yaw) for h, b in enumerate(t)}
     robot.reset(poses)
     if a.video:
         robot.frames, robot.frame_every = [], 4       # 12.5 pictures per simulated second

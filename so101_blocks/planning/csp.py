@@ -9,6 +9,8 @@ from dataclasses import dataclass
 
 import numpy as np
 
+from ..sim import GAP
+
 
 @dataclass
 class CSPStats:
@@ -56,7 +58,7 @@ def far_apart(gap):
     return lambda a, b: (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 >= g2
 
 
-def choose_slots(n, occupied, candidates, gap=0.065, **kw):
+def choose_slots(n, occupied, candidates, gap=GAP, **kw):
     """n free slots that keep `gap` from each other and from the occupied positions."""
     ok = far_apart(gap)
     dom = [c for c in candidates if all(ok(c, o) for o in occupied)]

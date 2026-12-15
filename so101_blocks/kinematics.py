@@ -9,7 +9,7 @@ from __future__ import annotations
 import mujoco
 import numpy as np
 
-from .sim import CUBE, GRASP_LOCAL, build_model
+from .sim import CUBE, GRASP_LOCAL, N_SYM, build_model
 
 HOME = np.array([0.0, -0.6, 0.6, 1.2, 0.0, 0.6])
 GRIP_OPEN = 0.65
@@ -58,10 +58,10 @@ class Kinematics:
             q[:5] = np.clip(q[:5] + np.clip(dq, -0.3, 0.3), self.lo[:5], self.hi[:5])
         return q, False
 
-    def ik(self, pos, yaw=None, q0=HOME, n_sym=4, clear=0.0):
+    def ik(self, pos, yaw=None, q0=HOME, n_sym=N_SYM, clear=0.0):
         """Joint angles whose grasp point is `pos`, fingers down.
 
-        A cube looks the same after a 90 degree turn, so all `n_sym` yaws are tried and the
+        A cube looks the same after a 90 degree turn and a bar after 180, so all `n_sym` yaws are tried and the
         solution closest to `q0` wins. `clear` backs the fixed finger away from the block by
         that many metres. Returns None when no yaw is reachable.
         """

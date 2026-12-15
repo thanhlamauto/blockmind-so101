@@ -20,7 +20,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from so101_blocks.agent import LOOK, LOOK_PANS, Agent
 from so101_blocks.kinematics import GRIP_CLOSED, shared
 from so101_blocks.real.so101_robot import FakeFollower, RealRobot
-from so101_blocks.sim import CUBE, JOINTS, SimRobot
+from so101_blocks.sim import BLOCK_NAME, GRASP_Z, HEIGHT, JOINTS, SimRobot
 from so101_blocks.skills import Skills
 
 
@@ -40,9 +40,10 @@ def main():
     ap.add_argument("--cubes", type=lambda s: s.split(","), default=["red"])
     ap.add_argument("--fake", action="store_true")
     a = ap.parse_args()
+    print(f"block size: {BLOCK_NAME}  (set BLOCK_MM=length,width,height if this is wrong)")
     if a.fake:
         sim = SimRobot(a.cubes)
-        sim.reset({c: (0.17, 0.08 - 0.08 * i, CUBE / 2, 0.3 * i) for i, c in enumerate(a.cubes)})
+        sim.reset({c: (0.17, 0.08 - 0.08 * i, HEIGHT / 2, 0.3 * i) for i, c in enumerate(a.cubes)})
         r = RealRobot(a.cubes, dict(max_speed=0.6), follower=FakeFollower(sim), realtime=False)
         from so101_blocks.perception import Camera
         r.capture = lambda c: (sim.render("wrist"), Camera.wrist(r.joints()))
@@ -91,11 +92,12 @@ def main():
                 q = LOOK.copy(); q[0] = pan
                 sk.move(q, settle=25)
                 img, cam = r.capture("wrist")
+                cv2.imwrite(f"results/look/raw{i}.png", cv2.cvtColor(img, cv2.COLOR_RGB2BGR))
                 for c, d in detect(img, a.cubes, cam).items():
                     n = d.level()
                     x, y, yaw, iou = d.fit(n)
                     print(f"view {i}: {c:7s} level {n}  x {x:.3f}  y {y:.3f}  yaw {np.degrees(yaw):4.0f}  overlap {iou:.2f}")
-                    poly = cv2.convexHull(cam.project(cube_corners((x, y), n * CUBE, yaw)).astype(np.int32))
+                    poly = cv2.convexHull(cam.project(cube_corners((x, y), n * HEIGHT, yaw)).astype(np.int32))
                     cv2.polylines(img, [poly], True, (255, 255, 255), 2)
                 cv2.imwrite(f"results/look/view{i}.jpg", cv2.cvtColor(img, cv2.COLOR_RGB2BGR))
             print("Open results/look/*.jpg: the white outlines must sit on the cubes.")
@@ -107,11 +109,11 @@ def main():
             if d is None:
                 sys.exit(f"cannot see the {a.cubes[0]} cube")
             x, y = d.xy(1)
-            if not sk.pick([x, y, CUBE / 2], d.yaw(1)):
+            if not sk.pick([x, y, GRASP_Z], d.yaw(1)):
                 sys.exit("the cube is out of reach")
             print("holding the cube:", sk.holding())
             side = y - 0.05 if y > 0 else y + 0.05
-            sk.place([x, side, CUBE / 2])
+            sk.place([x, side, GRASP_Z])
             sk.move(sk._tucked(0.0, 0.3))
     except KeyboardInterrupt:
         pass
