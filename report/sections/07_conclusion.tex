@@ -17,4 +17,4 @@ The planner needs no training data, and it can teach. Fifty of its demonstration
 
 \section{Future Work}
 
-On the physical SO-101 the next steps are more trials and more objects, and measuring how much is lost between simulation and reality. The program can already record its own pick-and-place motions with camera pictures in the LeRobot format. Such a data set would allow training policies that see, and comparing them with the classical agent on the same tasks.
+On the physical SO-101 the next steps are more trials and more objects, and measuring how much is lost between simulation and reality. The program can already record its own pick-and-place motions with camera pictures in the LeRobot format. Such a data set would allow training policies that see, in particular a vision-language-action (VLA) model such as SmolVLA, which LeRobot already supports: fine-tuned on a few dozen demonstrations, it would map the wrist picture and an instruction such as ``put the red bar on the green one'' directly to joint commands. Comparing it with the classical agent on the same tasks and under the same interference would show what explicit planning still adds.
