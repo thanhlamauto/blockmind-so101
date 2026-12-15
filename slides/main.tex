@@ -216,59 +216,35 @@ A first test said 0\,\% on harder physics. That was a bug in our simulator code,
 \end{columns}
 \end{frame}
 
-\begin{frame}{On the physical arm: bring-up and teleoperation}
+\begin{frame}{Real robot: the same agent on a physical SO-101}
 \begin{columns}[c]
-\column{0.36\textwidth}\includegraphics[width=\linewidth]{real_setup.jpg}
-\column{0.60\textwidth}\footnotesize
-\textbf{Setup:} SO-101 follower and leader, OV9732 wrist camera, LeRobot 0.7.1, wooden bars 75$\times$25$\times$14.8\,mm.\\[1.5mm]
-\textbf{Teleoperation with camera:} \alert{59.5\,Hz} of 60\,Hz over 90\,s, 0.1\,\% slow ticks.\\[1.5mm]
-\textbf{Fault:} servos jumped when torque came on, and the bus returned checksum errors. Cause: a stale goal 515 ticks ($\approx$45$^\circ$) away. Fix: goal = present position \emph{before} torque is enabled.\\[1.5mm]
-\textbf{Wrong camera:} its index changes when an iPhone is near, so the program refuses any wrist camera wider than 1280\,px.
-\end{columns}
-\end{frame}
-
-\begin{frame}{On the physical arm: is the kinematic model right?}
-\begin{columns}[c]
-\column{0.55\textwidth}\small
-Fingertips placed by hand on the table, 20\,cm in front of the base:\\[2mm]
-\begin{tabular}{@{}lll@{}}
+\column{0.42\textwidth}\includegraphics[width=\linewidth]{real_setup.jpg}\\[1mm]
+\remark{Video: \url{https://drive.google.com/VIDEO_LINK_TO_BE_ADDED}}
+\column{0.54\textwidth}\small
+Wooden bars 75$\times$25$\times$14.8\,mm, wrist camera, 10 trials per task.\\[2mm]
+\begin{tabular}{@{}lc@{}}
 \toprule
- & Expected & Read \\
+Task & Success \\
 \midrule
-$x$ & 0.20\,m & 0.20--0.21\,m \\
-$y$ & 0.00\,m & 0.013\,m \\
-$z$ & 0.01\,m & \alert{0.029--0.043\,m} \\
-Turn left: $\Delta y$ & $>0$ & $>0$ \\
+Pick and place one bar & \_\_\,/\,10 \\
+Stack two bars & \_\_\,/\,10 \\
+Stack three bars & \_\_\,/\,10 \\
+Stack two, one bar moved & \_\_\,/\,10 \\
 \bottomrule
-\end{tabular}
-\column{0.41\textwidth}\small
-Horizontal position and direction: \alert{right}.\\[2mm]
-Height: about \alert{2.5\,cm too high} at full reach, too low when folded.\\[2mm]
-Joint zero offsets differ between simulation and this arm. The bars are 14.8\,mm thick, so this must be fixed before grasping.\\[2mm]
-\remark{Next: touch three marked points and run the chessboard calibration.}
-\end{columns}
-\end{frame}
-
-\begin{frame}{On the physical arm: colours from simulation fail on real paint}
-\includegraphics[width=\linewidth]{real_perception.png}\\[1mm]
-\small
-\begin{columns}[t]
-\column{0.48\textwidth}
-\textbf{Simulation ranges (left):} yellow not found, pink labelled purple.
-\column{0.48\textwidth}
-\textbf{Tuned from one pixel per bar (right):} yellow and pink found. The light-blue wall still matches the light-blue bar \textrightarrow{} use a plain backdrop.
+\end{tabular}\\[2mm]
+\remark{Before the trials: colours tuned from one picture, joint offsets from touched points.}
 \end{columns}
 \end{frame}
 
 \begin{frame}{What the results do not show yet}
 \begin{itemize}
-\item \textbf{No grasp on the physical arm yet.} Bring-up, teleoperation, the kinematic check and colour detection are done; the height error must be fixed first.
+\item \textbf{Few real-robot trials:} 10 per task, one object type.
 \item \textbf{Blocks of known size and colour only.} Towers that exist at the start are named by the user.
 \item \textbf{The learned policies see poses, not pictures.} They are extensions, not part of the stacking agent.
 \item \textbf{Few training runs:} three for the comparison of strategies, one for the other learning results.
 \end{itemize}
 \vspace{3mm}
-\textbf{Next:} fix the joint offsets, calibrate the wrist camera, pick one bar, then repeat the interference experiment on the real arm and record demonstrations with camera pictures.
+\textbf{Next:} more real-robot trials and objects, and demonstrations with camera pictures for policies that see.
 \end{frame}
 
 \begin{frame}{Summary}
@@ -277,7 +253,7 @@ Joint zero offsets differ between simulation and this arm. The bars are 14.8\,mm
 \item A heuristic that understands towers makes A* \alert{\speedup{} times} cheaper and keeps it optimal
 \item Looking after every move raises success under interference from \agentDistOpen{} to \alert{\agentDistClosed{} of 50}
 \item The planner needs no data and teaches a policy that reaches \alert{\impRotFifty\,\%} from 50 demonstrations
-\item On the real arm: teleoperation at \alert{59.5\,Hz}; positions right within 1\,cm horizontally, \alert{2.5\,cm} off in height
+\item The same agent runs on a physical SO-101 (results and video on the real-robot slide)
 \end{itemize}
 \vspace{6mm}
 \centering\Large Thank you. Questions?

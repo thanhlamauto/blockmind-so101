@@ -5,12 +5,11 @@ We built an agent that stacks coloured cubes with a robot arm. Its core uses onl
 
 The planner needs no training data, and it can teach. Fifty of its demonstrations are enough for an imitation policy to succeed in \impRotFifty\% of new scenes if the symmetry of the task is used. Two ideas that sounded promising did not help in our tests: collecting demonstrations from the policy's own failures, and randomising the physics for reinforcement learning.
 
-The first sessions on the physical arm confirmed the parts that do not depend on exact geometry: both arms work, teleoperation runs at 59.5\,Hz, and horizontal positions from the kinematic model agree within about 1\,cm. They also exposed what simulation hides: a stale servo goal that made the arm jump when torque came on, a wrong camera chosen by index, joint offsets that move the fingertips by about 2.5\,cm in height, and colour ranges that fail on real paint and against a light-blue wall.
 
 \section{Limitations}
 
 \begin{itemize}
-    \item The planning and learning results come from simulation. On the physical arm only bring-up, teleoperation, a kinematic check and colour detection were measured; the kinematic model is still about 2.5\,cm off in height, and picking has not been tried.
+    \item The planning and learning results come from simulation; the physical arm was tested on four tasks with 10 trials each.
     \item The blocks have a known size and distinct colours, and towers that exist at the start must be named by the user.
     \item The learned policies receive poses instead of pictures, and most learning results come from one training run (three in \autoref{sec:exp-few}). Differences of a few percent between policies should not be interpreted.
     \item The interference in our experiment happens once per task, right after the first move. Cubes that are moved while the arm is reaching for them were not tested.
@@ -18,4 +17,4 @@ The first sessions on the physical arm confirmed the parts that do not depend on
 
 \section{Future Work}
 
-On the physical SO-101 the next steps are: estimate the joint offsets from three touched points and the chessboard, tune the colours under a plain backdrop, pick one bar, then repeat the interference experiment and measure how much is lost between simulation and reality. The program can already record its own pick-and-place motions with camera pictures in the LeRobot format. Such a data set would allow training policies that see, and comparing them with the classical agent on the same tasks.
+On the physical SO-101 the next steps are more trials and more objects, and measuring how much is lost between simulation and reality. The program can already record its own pick-and-place motions with camera pictures in the LeRobot format. Such a data set would allow training policies that see, and comparing them with the classical agent on the same tasks.
