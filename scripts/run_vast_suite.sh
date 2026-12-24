@@ -136,14 +136,16 @@ else
   fi
 fi
 
-# OOM guard fallback chain: 64 -> 48 -> 32
+# OOM guard fallback chain: 96 -> 80 -> 64 -> 48 -> 32
 if [[ "$SMOLVLA_BS" -gt 32 ]]; then
   BS_TRY="$SMOLVLA_BS"
   BS_OK=0
-  for cand in "$BS_TRY" 48 32; do
-    if [[ "$cand" -gt "$BS_TRY" ]]; then
+  SEEN=" "
+  for cand in "$BS_TRY" 80 64 48 32; do
+    if [[ "$cand" -gt "$BS_TRY" ]] || [[ "$SEEN" == *" ${cand} "* ]]; then
       continue
     fi
+    SEEN="${SEEN}${cand} "
     if [[ "$cand" -eq 32 ]]; then
       SMOLVLA_BS=32
       echo "Falling back to batch_size=32"
