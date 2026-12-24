@@ -718,42 +718,42 @@
 
 \column{0.43\textwidth}
   \begin{center}
-  \footnotesize\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.02}
+  \footnotesize\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.04}
   \begin{tabular}{@{}lcc@{}}
   \toprule
-  \textbf{200 demos} & \textbf{Flow} & \textbf{MSE} \\
+  \textbf{Demo regime} & \textbf{Flow} & \textbf{MSE} \\
   \midrule
-  Planner (1-mode) & \bcTwoHundred\% & \HL{\bcMse\%} \\
-  Human-like (2-mode) & \humanFlowMean\% & \humanMseMean\% \\
+  Planner 1-mode (200d) & \bcTwoHundred\% & \HL{\bcMse\%} \\
+  Agent 2-mode (50d, raw) & \HL{\agentFiftyRawFlow\%} & \con{\agentFiftyRawMse\%} \\
+  Agent 2-mode (200d, rot) & \agentTwoHundredRotFlow\% & \agentTwoHundredRotMse\% \\
   \bottomrule
   \end{tabular}
   \end{center}
   \vspace{1pt}
-  \picard[negative]{Why MSE drops: mode averaging}{MSE averages $0^\circ$ and $90^\circ$ into \textbf{45$^\circ$}, hitting corners (\bcMse\%$\to$\humanMseMean\%). Fresh chunk noise can still switch Flow modes (\humanFlowMean\%).}
+  \picard[negative]{Why Flow beats MSE at 50 demos}{MSE averages $0^\circ$/$90^\circ$ into \textbf{45$^\circ$} (\con{\agentFiftyRawMse\%} vs.\ \HL{\agentFiftyRawFlow\%}, \textbf{+25 pts}). Fresh chunk noise can still switch Flow modes.}
 
   \vspace{3pt}
-  \picard[positive]{Why learn from human demos?}{No IK handles unknown shapes, soft objects, or clutter --- human demos are multi-modal, so VLAs use Flow Matching.}
+  \picard[positive]{Why learn from human demos?}{No IK handles unknown shapes or soft objects --- human demos are multi-modal, so VLAs use Flow Matching.}
 \end{columns}
 \end{frame}
 
 % ============================================================================
-% SLIDE 14 — Approach 2 (Sim · Sample Efficiency): Symmetry Beats Rescue
+% SLIDE 14 — Approach 2 (Sim): Symmetry & Zero-URDF Advantage
 % ============================================================================
-\begin{frame}{Approach 2 (Sim $\cdot$ Sample Efficiency): Symmetry Beats Rescue}\label{slide:il-rot}
-\small Rotating recorded scenes and actions about the base joint generates free, physically valid demonstrations.
+\begin{frame}{Approach 2 (Sim): Symmetry \& Zero-URDF Advantage}\label{slide:il-rot}
+\small Rotating demos multiplies data efficiency --- and learning from raw joint commands beats uncalibrated IK.
 
 \vspace{3pt}
 \begin{columns}[T]
-\column{0.54\textwidth}
+\column{0.48\textwidth}
   \centering
-  \includegraphics[width=\linewidth,height=0.58\textheight,keepaspectratio]{improve.pdf}
+  \includegraphics[width=\linewidth,height=0.50\textheight,keepaspectratio]{improve.pdf}\\[4pt]
+  \picard[emphasis]{Sample efficiency (0$^\circ$ offset)}{50 rotated demos jump \con{\impRndFifty\%} $\to$ \HL{\impRotFifty\%} (beating DAgger \impOwnFifty\%, range \impRotFiftyRange\%).}
 
-\column{0.42\textwidth}
-  \bignum{negative}{\impRndFifty\%}\\
-  {\footnotesize 50 random demos as recorded}\\[6pt]
-  \bignum{emphasis}{\impRotFifty\%}\\
-  {\footnotesize the same 50 demos, rotated (\impRotFiftyRange\%)}\\[6pt]
-  \picard[emphasis]{Strength vs.\ weakness}{\pos{Strength:} 50 rotated demos reach \impRotFifty\% (vs.\ \impOwnFifty\% DAgger rescue).\\[2pt]\con{Weakness:} state-only; drops sharply under pose noise.}
+\column{0.49\textwidth}
+  \centering
+  \includegraphics[width=\linewidth,height=0.50\textheight,keepaspectratio]{uncalib_il.pdf}\\[4pt]
+  \picard[positive]{Where Approach 2 beats Approach 1}{At \textbf{5$^\circ$ servo offset} (real arm had $-16.6^\circ$), uncalibrated IK drops to \con{\uncalibIkFive\%}, while model-free Flow IL holds \HL{\uncalibIlFive\%} --- \textbf{zero URDF or calibration}.}
 \end{columns}
 \end{frame}
 
@@ -868,8 +868,8 @@
 \textbf{Approach} & \textbf{Where / Score} & \textbf{\pos{Strength}} & \textbf{\con{Weakness}} \\
 \midrule
 \textbf{1. Classical} (\texttt{TAMP+IK}) & Real \& sim \newline \remark{50/50, 49/50 bars} & 0 data, provably optimal, runs real arm & slow ($\approx$55\,s/move), 29\% @ 20\,mm, fixed HSV \\
-\textbf{2. Plan + Flow} (\texttt{IL}) & Sim \newline \remark{91\% rot, 66\% 2-mode} & smooth chunks from 50 rotated demos & state-only, 16\% @ 20\,mm, chunk mode-switch \\
-\textbf{3. Fine-tune VLA} (\texttt{SmolVLA}) & Sim \newline \remark{50 agent RGB} & end-to-end pixels + text, no HSV/IK & needs GPU \& RGB demos, visual sim-to-real gap \\
+\textbf{2. Plan + Flow} (\texttt{IL}) & Sim \newline \remark{91\% rot; \agentFiftyRawFlow\% vs.\ \agentFiftyRawMse\% @ 50d; \uncalibIlFive\% @ 5$^\circ$ uncalib} & no URDF/calib, 4\,ms CPU, beats MSE on 50d 2-mode & state-only, 16\% @ 20\,mm, chunk mode-switch \\
+\textbf{3. Fine-tune VLA} (\texttt{SmolVLA}) & Sim \newline \remark{0$\to$2$\to$4$\to$\smolvlaBestPct\% (\smolvlaBest); 0\% @ na=15} & end-to-end pixels + text, no HSV/IK & data/compute hungry, Flow chunk mode-switch \\
 \textbf{4. Trial RL} (\texttt{PPO+DR}) & Sim \newline \remark{80\% @ 20\,mm, $\ge$91\% phys.} & 0 demos, best under heavy pose noise & lift-only, reward design, sim-to-real gap \\
 \textbf{5. Agentic VLM} (\texttt{Opus 5.6}) & Real \& sim \newline \remark{exploratory, 0-shot} & open goals, writes \texttt{pick()}/\texttt{place()} code & API latency, relies on IK, no optimality proof \\
 \bottomrule

@@ -185,20 +185,27 @@ lerobot-train \
 echo "=== [STEP 2c DONE] ($(date -u +%FT%TZ)) ==="
 
 echo "=== [STEP 2d] Evaluate SmolVLA checkpoints (50 unseen layouts, FPS=${SMOLVLA_FPS}, max_steps=${EVAL_MAX_STEPS}) ($(date -u +%FT%TZ)) ==="
-MID_NAME=$(printf "%06d" "$SMOLVLA_SAVE_FREQ")
 FINAL_NAME=$(printf "%06d" "$SMOLVLA_STEPS")
-CKPT_MID="/workspace/outputs/smolvla_sim/checkpoints/${MID_NAME}/pretrained_model"
-CKPT_LAST="/workspace/outputs/smolvla_sim/checkpoints/last/pretrained_model"
+CKPT_ROOT="/workspace/outputs/smolvla_sim/checkpoints"
+CKPT_LAST="${CKPT_ROOT}/last/pretrained_model"
 if [[ ! -d "$CKPT_LAST" ]]; then
-  CKPT_LAST="/workspace/outputs/smolvla_sim/checkpoints/${FINAL_NAME}/pretrained_model"
+  CKPT_LAST="${CKPT_ROOT}/${FINAL_NAME}/pretrained_model"
 fi
 
-if [[ -d "$CKPT_MID" && "$MID_NAME" != "$FINAL_NAME" ]]; then
-  python3 scripts/eval_smolvla_sim.py \
-    --checkpoint "$CKPT_MID" \
-    --episodes 50 --seed 999 --fps "$SMOLVLA_FPS" --img-h 240 --img-w 320 --max-steps "$EVAL_MAX_STEPS" \
-    --out /workspace/results/smolvla_mid.json \
-    --strip-out /workspace/results/smolvla_rollout_mid.png
+if [[ -d "$CKPT_ROOT" ]]; then
+  for d in $(ls -1 "$CKPT_ROOT" | sort); do
+    if [[ "$d" == "last" || "$d" == "$FINAL_NAME" ]]; then
+      continue
+    fi
+    if [[ -d "${CKPT_ROOT}/${d}/pretrained_model" ]]; then
+      echo "=== Evaluating intermediate checkpoint ${d} ==="
+      python3 scripts/eval_smolvla_sim.py \
+        --checkpoint "${CKPT_ROOT}/${d}/pretrained_model" \
+        --episodes 50 --seed 999 --fps "$SMOLVLA_FPS" --img-h 240 --img-w 320 --max-steps "$EVAL_MAX_STEPS" \
+        --out "/workspace/results/smolvla_ckpt_${d}.json" \
+        --strip-out "/workspace/results/smolvla_rollout_${d}.png"
+    fi
+  done
 fi
 
 python3 scripts/eval_smolvla_sim.py \

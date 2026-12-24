@@ -158,6 +158,26 @@ def lowlevel_noise(ax):
     ax.set_title("Low-level controllers under pose noise", loc="left", fontsize=11)
 
 
+def uncalib_il(ax):
+    """Uncalibrated nominal IK vs. model-free Flow Matching IL (50 rot. demos) under servo zero-offset."""
+    rows = load("uncalib_il.json")
+    biases = sorted({r["bias_deg"] for r in rows})
+    for ctrl, col, nm, dy in (
+        ("flow_il", "#029E73", "Flow IL (50 rot., no URDF)", 4),
+        ("ik", "#4B5563", "IK (uncalibrated URDF)", -4),
+    ):
+        ys, lo, hi = [], [], []
+        for b in biases:
+            rs = [r for r in rows if r["controller"] == ctrl and r["bias_deg"] == b]
+            k, t = sum(r["success"] for r in rs), sum(r["trials"] for r in rs)
+            w = wilson(k, t)
+            ys.append(100 * k / t); lo.append(100 * w[0]); hi.append(100 * w[1])
+        line(ax, biases, ys, col, nm, (lo, hi), dy=dy)
+    ax.set(ylim=(0, 104), xlim=(-0.4, 12.2), xticks=biases,
+           xlabel="servo zero offset (°)", ylabel="pick & place success (%)")
+    ax.set_title("Servo zero-offset: model-free IL vs. IK", loc="left", fontsize=11)
+
+
 def main():
     panels = (search, csp, agent, demos, improve, rl)
     fig, axs = plt.subplots(2, 3, figsize=(15, 8.4), dpi=130)
@@ -168,7 +188,7 @@ def main():
     fig.savefig("results/figures.png")
     out = Path("report/figures")
     out.mkdir(parents=True, exist_ok=True)
-    for p in (*panels, steps, lowlevel_noise):
+    for p in (*panels, steps, lowlevel_noise, uncalib_il):
         fig, ax = plt.subplots(figsize=(4.9, 3.4))
         p(ax)
         ax.set_title("", loc="left")                       # the report has captions
