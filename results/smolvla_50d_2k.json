@@ -1,0 +1,423 @@
+{
+ "checkpoint": "/workspace/outputs/smolvla_sim/checkpoints/last/pretrained_model",
+ "task": "put the red cube on the blue cube",
+ "seed": 999,
+ "max_steps": 120,
+ "input_keys": [
+  "observation.state",
+  "observation.images.camera1",
+  "observation.images.camera2",
+  "observation.images.camera3",
+  "observation.images.empty_camera_0"
+ ],
+ "success": 1,
+ "trials": 50,
+ "ci95": [
+  0.0035,
+  0.105
+ ],
+ "median_ms_per_step": 2.62,
+ "wall_s": 119.5,
+ "episodes": [
+  {
+   "ep": 0,
+   "ok": false,
+   "steps": 120,
+   "xy_mm": 138.0,
+   "dz_mm": -0.0,
+   "grip": 0.166
+  },
+  {
+   "ep": 1,
+   "ok": true,
+   "steps": 103,
+   "xy_mm": 4.4,
+   "dz_mm": 25.0,
+   "grip": 0.621
+  },
+  {
+   "ep": 2,
+   "ok": false,
+   "steps": 120,
+   "xy_mm": 117.9,
+   "dz_mm": -0.0,
+   "grip": 0.175
+  },
+  {
+   "ep": 3,
+   "ok": false,
+   "steps": 120,
+   "xy_mm": 145.5,
+   "dz_mm": 0.0,
+   "grip": 0.646
+  },
+  {
+   "ep": 4,
+   "ok": false,
+   "steps": 120,
+   "xy_mm": 72.9,
+   "dz_mm": 0.0,
+   "grip": 0.611
+  },
+  {
+   "ep": 5,
+   "ok": false,
+   "steps": 120,
+   "xy_mm": 97.6,
+   "dz_mm": -0.0,
+   "grip": 0.175
+  },
+  {
+   "ep": 6,
+   "ok": false,
+   "steps": 120,
+   "xy_mm": 103.4,
+   "dz_mm": -0.0,
+   "grip": 0.084
+  },
+  {
+   "ep": 7,
+   "ok": false,
+   "steps": 120,
+   "xy_mm": 71.3,
+   "dz_mm": -0.0,
+   "grip": 0.149
+  },
+  {
+   "ep": 8,
+   "ok": false,
+   "steps": 120,
+   "xy_mm": 35.0,
+   "dz_mm": 0.0,
+   "grip": 0.659
+  },
+  {
+   "ep": 9,
+   "ok": false,
+   "steps": 120,
+   "xy_mm": 71.8,
+   "dz_mm": -0.0,
+   "grip": 0.543
+  },
+  {
+   "ep": 10,
+   "ok": false,
+   "steps": 120,
+   "xy_mm": 89.8,
+   "dz_mm": -0.0,
+   "grip": 0.107
+  },
+  {
+   "ep": 11,
+   "ok": false,
+   "steps": 120,
+   "xy_mm": 25.7,
+   "dz_mm": 0.0,
+   "grip": 0.594
+  },
+  {
+   "ep": 12,
+   "ok": false,
+   "steps": 120,
+   "xy_mm": 40.5,
+   "dz_mm": 0.0,
+   "grip": 0.295
+  },
+  {
+   "ep": 13,
+   "ok": false,
+   "steps": 120,
+   "xy_mm": 75.3,
+   "dz_mm": -0.0,
+   "grip": 0.615
+  },
+  {
+   "ep": 14,
+   "ok": false,
+   "steps": 120,
+   "xy_mm": 76.3,
+   "dz_mm": 0.0,
+   "grip": 0.631
+  },
+  {
+   "ep": 15,
+   "ok": false,
+   "steps": 120,
+   "xy_mm": 139.4,
+   "dz_mm": -0.0,
+   "grip": 0.089
+  },
+  {
+   "ep": 16,
+   "ok": false,
+   "steps": 120,
+   "xy_mm": 90.6,
+   "dz_mm": -0.0,
+   "grip": 0.102
+  },
+  {
+   "ep": 17,
+   "ok": false,
+   "steps": 120,
+   "xy_mm": 145.7,
+   "dz_mm": -0.0,
+   "grip": 0.174
+  },
+  {
+   "ep": 18,
+   "ok": false,
+   "steps": 120,
+   "xy_mm": 134.7,
+   "dz_mm": 0.0,
+   "grip": 0.437
+  },
+  {
+   "ep": 19,
+   "ok": false,
+   "steps": 120,
+   "xy_mm": 75.6,
+   "dz_mm": 0.0,
+   "grip": 0.099
+  },
+  {
+   "ep": 20,
+   "ok": false,
+   "steps": 120,
+   "xy_mm": 90.8,
+   "dz_mm": -0.0,
+   "grip": 0.084
+  },
+  {
+   "ep": 21,
+   "ok": false,
+   "steps": 120,
+   "xy_mm": 32.5,
+   "dz_mm": 0.0,
+   "grip": 0.615
+  },
+  {
+   "ep": 22,
+   "ok": false,
+   "steps": 120,
+   "xy_mm": 90.1,
+   "dz_mm": 0.0,
+   "grip": 0.124
+  },
+  {
+   "ep": 23,
+   "ok": false,
+   "steps": 120,
+   "xy_mm": 116.0,
+   "dz_mm": -0.0,
+   "grip": 0.594
+  },
+  {
+   "ep": 24,
+   "ok": false,
+   "steps": 120,
+   "xy_mm": 99.9,
+   "dz_mm": -0.0,
+   "grip": 0.619
+  },
+  {
+   "ep": 25,
+   "ok": false,
+   "steps": 120,
+   "xy_mm": 77.6,
+   "dz_mm": -0.0,
+   "grip": 0.225
+  },
+  {
+   "ep": 26,
+   "ok": false,
+   "steps": 120,
+   "xy_mm": 88.2,
+   "dz_mm": -0.0,
+   "grip": 0.598
+  },
+  {
+   "ep": 27,
+   "ok": false,
+   "steps": 120,
+   "xy_mm": 149.8,
+   "dz_mm": -0.3,
+   "grip": 0.399
+  },
+  {
+   "ep": 28,
+   "ok": false,
+   "steps": 120,
+   "xy_mm": 78.1,
+   "dz_mm": -0.0,
+   "grip": 0.308
+  },
+  {
+   "ep": 29,
+   "ok": false,
+   "steps": 120,
+   "xy_mm": 77.6,
+   "dz_mm": 0.0,
+   "grip": 0.084
+  },
+  {
+   "ep": 30,
+   "ok": false,
+   "steps": 120,
+   "xy_mm": 78.8,
+   "dz_mm": -0.0,
+   "grip": 0.1
+  },
+  {
+   "ep": 31,
+   "ok": false,
+   "steps": 120,
+   "xy_mm": 29.0,
+   "dz_mm": 0.0,
+   "grip": 0.701
+  },
+  {
+   "ep": 32,
+   "ok": false,
+   "steps": 120,
+   "xy_mm": 28.3,
+   "dz_mm": 0.0,
+   "grip": 0.689
+  },
+  {
+   "ep": 33,
+   "ok": false,
+   "steps": 120,
+   "xy_mm": 87.6,
+   "dz_mm": 0.0,
+   "grip": 0.38
+  },
+  {
+   "ep": 34,
+   "ok": false,
+   "steps": 120,
+   "xy_mm": 81.0,
+   "dz_mm": -0.0,
+   "grip": 0.133
+  },
+  {
+   "ep": 35,
+   "ok": false,
+   "steps": 120,
+   "xy_mm": 110.2,
+   "dz_mm": -0.0,
+   "grip": 0.08
+  },
+  {
+   "ep": 36,
+   "ok": false,
+   "steps": 120,
+   "xy_mm": 95.6,
+   "dz_mm": -0.0,
+   "grip": 0.647
+  },
+  {
+   "ep": 37,
+   "ok": false,
+   "steps": 120,
+   "xy_mm": 107.7,
+   "dz_mm": 0.0,
+   "grip": 0.12
+  },
+  {
+   "ep": 38,
+   "ok": false,
+   "steps": 120,
+   "xy_mm": 125.2,
+   "dz_mm": 0.0,
+   "grip": 0.124
+  },
+  {
+   "ep": 39,
+   "ok": false,
+   "steps": 120,
+   "xy_mm": 134.3,
+   "dz_mm": 0.0,
+   "grip": 0.116
+  },
+  {
+   "ep": 40,
+   "ok": false,
+   "steps": 120,
+   "xy_mm": 109.1,
+   "dz_mm": -0.0,
+   "grip": 0.354
+  },
+  {
+   "ep": 41,
+   "ok": false,
+   "steps": 120,
+   "xy_mm": 93.3,
+   "dz_mm": 0.0,
+   "grip": 0.202
+  },
+  {
+   "ep": 42,
+   "ok": false,
+   "steps": 120,
+   "xy_mm": 33.8,
+   "dz_mm": -0.0,
+   "grip": 0.458
+  },
+  {
+   "ep": 43,
+   "ok": false,
+   "steps": 120,
+   "xy_mm": 115.8,
+   "dz_mm": -0.0,
+   "grip": 0.105
+  },
+  {
+   "ep": 44,
+   "ok": false,
+   "steps": 120,
+   "xy_mm": 90.3,
+   "dz_mm": -0.0,
+   "grip": 0.662
+  },
+  {
+   "ep": 45,
+   "ok": false,
+   "steps": 120,
+   "xy_mm": 66.3,
+   "dz_mm": -0.0,
+   "grip": 0.21
+  },
+  {
+   "ep": 46,
+   "ok": false,
+   "steps": 120,
+   "xy_mm": 81.5,
+   "dz_mm": 0.0,
+   "grip": 0.63
+  },
+  {
+   "ep": 47,
+   "ok": false,
+   "steps": 120,
+   "xy_mm": 141.7,
+   "dz_mm": -0.0,
+   "grip": 0.242
+  },
+  {
+   "ep": 48,
+   "ok": false,
+   "steps": 120,
+   "xy_mm": 86.5,
+   "dz_mm": 0.0,
+   "grip": 0.463
+  },
+  {
+   "ep": 49,
+   "ok": false,
+   "steps": 120,
+   "xy_mm": 146.7,
+   "dz_mm": -0.0,
+   "grip": 0.087
+  }
+ ]
+}

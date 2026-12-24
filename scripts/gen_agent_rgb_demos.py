@@ -93,8 +93,11 @@ def main():
     ap.add_argument("--name", default="so101_agent_red_on_blue")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--task", default=TASK_TEXT)
+    ap.add_argument("--fps", type=int, default=FPS)
+    ap.add_argument("--encoder-threads", type=int, default=2)
     ap.add_argument("--single-mode", action="store_true", help="disable 90-deg random grasp choice")
     a = ap.parse_args()
+    decim = max(1, round(50 / a.fps))
 
     from lerobot.datasets.lerobot_dataset import LeRobotDataset
 
@@ -123,13 +126,13 @@ def main():
     }
     ds = LeRobotDataset.create(
         f"local/{target.name}",
-        FPS,
+        a.fps,
         feats,
         root=target,
         robot_type="so101_follower",
         use_videos=True,
         streaming_encoding=True,
-        encoder_threads=2,
+        encoder_threads=a.encoder_threads,
         batch_encoding_size=1,
     )
 
@@ -139,7 +142,7 @@ def main():
 
     def record(measured, sent):
         tick[0] += 1
-        if tick[0] % DECIM == 0:
+        if tick[0] % decim == 0:
             ds.add_frame({
                 "observation.state": np.array([measured[n] for n in names], np.float32),
                 "action": np.array([sent[n] for n in names], np.float32),
