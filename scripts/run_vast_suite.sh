@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
+export PATH="/opt/venv/bin:$PATH"
 
 mkdir -p /workspace/results/policies /workspace/data /workspace/outputs /root/.cache/huggingface
 RC_FILE="/workspace/vast_suite.rc"
