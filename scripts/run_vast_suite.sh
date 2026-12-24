@@ -8,6 +8,9 @@ rm -f "$RC_FILE"
 
 finish() {
   local rc=$?
+  if [[ -d /workspace/results ]] && [[ -n "$(ls -A /workspace/results 2>/dev/null)" ]]; then
+    tar -czf /workspace/results_bundle.tar.gz -C /workspace results 2>/dev/null || true
+  fi
   echo "$rc" > "$RC_FILE"
   echo "=== [DONE] exit_code=$rc at $(date -u +%FT%TZ) ==="
 }
@@ -33,17 +36,21 @@ print("EGL render OK:", img.shape, img.dtype)
 sim.close()
 PY
 
-echo "=== [STEP 1] Approach 2 Suite: 50 & 200 agent demos, rot=0 & 1, 3 seeds ($(date -u +%FT%TZ)) ==="
-JOBS=$(( $(nproc) > 6 ? 6 : $(nproc) ))
-python3 scripts/bench_human_il.py \
-  --demo-counts 50 200 \
-  --rotations 0 1 \
-  --seeds 3 \
-  --trials 200 \
-  --iters 6000 \
-  --jobs "$JOBS" \
-  --out /workspace/results/bc_agent_suite.json
-echo "=== [STEP 1 DONE] ($(date -u +%FT%TZ)) ==="
+if [[ "${SKIP_APPROACH2:-0}" != "1" ]]; then
+  echo "=== [STEP 1] Approach 2 Suite: 50 & 200 agent demos, rot=0 & 1, 3 seeds ($(date -u +%FT%TZ)) ==="
+  JOBS=$(( $(nproc) > 6 ? 6 : $(nproc) ))
+  python3 scripts/bench_human_il.py \
+    --demo-counts 50 200 \
+    --rotations 0 1 \
+    --seeds 3 \
+    --trials 200 \
+    --iters 6000 \
+    --jobs "$JOBS" \
+    --out /workspace/results/bc_agent_suite.json
+  echo "=== [STEP 1 DONE] ($(date -u +%FT%TZ)) ==="
+else
+  echo "=== [STEP 1] Skipped (SKIP_APPROACH2=1) ==="
+fi
 
 echo "=== [STEP 2a] Generate 50 agent-coded RGB demos ($(date -u +%FT%TZ)) ==="
 rm -rf /workspace/data/so101_agent_red_on_blue_*
@@ -90,21 +97,25 @@ probe_mode() {
   rm -rf "$outdir"
 }
 
-T_DEF=$(probe_mode default)
-T_BF16=$(probe_mode bf16)
-echo "Probe wall_s: default=${T_DEF}s bf16=${T_BF16}s"
-
 EXTRA_FLAG=()
-if [[ "$T_DEF" -lt 0 && "$T_BF16" -lt 0 ]]; then
-  echo "Both default and bf16 probes failed! Showing tail of probe logs:"
-  tail -n 40 /workspace/probe_default.log || true
-  tail -n 40 /workspace/probe_bf16.log || true
-  exit 1
-elif [[ "$T_BF16" -ge 0 && ( "$T_DEF" -lt 0 || "$T_BF16" -lt "$T_DEF" ) ]]; then
-  echo "Selected mode: bf16"
+if [[ "${USE_BF16:-1}" == "1" ]]; then
+  echo "Selected mode: bf16 (USE_BF16=1)"
   EXTRA_FLAG=(--accelerator.mixed_precision=bf16)
 else
-  echo "Selected mode: default"
+  T_DEF=$(probe_mode default)
+  T_BF16=$(probe_mode bf16)
+  echo "Probe wall_s: default=${T_DEF}s bf16=${T_BF16}s"
+  if [[ "$T_DEF" -lt 0 && "$T_BF16" -lt 0 ]]; then
+    echo "Both default and bf16 probes failed! Showing tail of probe logs:"
+    tail -n 40 /workspace/probe_default.log || true
+    tail -n 40 /workspace/probe_bf16.log || true
+    exit 1
+  elif [[ "$T_BF16" -ge 0 && ( "$T_DEF" -lt 0 || "$T_BF16" -lt "$T_DEF" ) ]]; then
+    echo "Selected mode: bf16"
+    EXTRA_FLAG=(--accelerator.mixed_precision=bf16)
+  else
+    echo "Selected mode: default"
+  fi
 fi
 
 echo "=== [STEP 2c] Fine-tune SmolVLA 2,000 steps ($(date -u +%FT%TZ)) ==="

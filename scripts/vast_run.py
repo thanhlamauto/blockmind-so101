@@ -243,6 +243,7 @@ def main() -> int:
     ap.add_argument("--max-retries", type=int, default=4)
     ap.add_argument("--poll-s", type=int, default=30)
     ap.add_argument("--max-wall-s", type=int, default=3600)
+    ap.add_argument("--skip-approach2", action="store_true")
     args = ap.parse_args()
 
     out_dir = Path(args.out_dir).expanduser().resolve()
@@ -282,6 +283,7 @@ def main() -> int:
                     raise
 
         # Clone repo & launch detached suite
+        env_prefix = "SKIP_APPROACH2=1 " if args.skip_approach2 else ""
         setup_cmd = (
             "set -euo pipefail; "
             "mkdir -p /workspace /root/.cache/huggingface; "
@@ -290,7 +292,7 @@ def main() -> int:
             "bash -n /workspace/blockmind-so101/scripts/run_vast_suite.sh; "
             "chmod +x /workspace/blockmind-so101/scripts/run_vast_suite.sh; "
             "rm -f /workspace/vast_suite.rc /workspace/vast_suite.log; "
-            "setsid bash /workspace/blockmind-so101/scripts/run_vast_suite.sh < /dev/null > /workspace/vast_suite.log 2>&1 & "
+            f"{env_prefix}setsid bash /workspace/blockmind-so101/scripts/run_vast_suite.sh < /dev/null > /workspace/vast_suite.log 2>&1 & "
             "echo LAUNCHED_PID=$!"
         )
         r = ssh_exec(host, port, setup_cmd, timeout=120)

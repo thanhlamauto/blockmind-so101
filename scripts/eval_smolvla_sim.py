@@ -68,7 +68,7 @@ def make_obs_batch(sim: SimRobot, follower: FakeFollower, input_keys: list[str],
             src = "wrist"
         elif name in ("top", "overhead", "camera1"):
             src = "overhead"
-        elif name.startswith("camera") and name != "camera1" and name != "camera2":
+        elif name.startswith("empty_camera") or (name.startswith("camera") and name not in ("camera1", "camera2")):
             # Empty placeholder camera slot (e.g. camera3 when empty_cameras=1)
             zeros = np.zeros((img_h, img_w, 3), dtype=np.uint8)
             batch[k] = torch.from_numpy(zeros).permute(2, 0, 1).float().div(255.0).to(device)
