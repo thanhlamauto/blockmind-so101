@@ -66,12 +66,12 @@ def is_safe_geo(geo: str) -> bool:
     return ("CN" not in g.replace(",", " ").split()) and ("CHINA" not in g)
 
 
-def find_offers(key: str, exclude_ids: set[int], min_down: int = 2000, max_dn_cost: float = 0.008, max_up_cost: float = 0.010, disk_gb: int = 50) -> list[dict]:
+def find_offers(key: str, exclude_ids: set[int], gpu_names: list[str], min_down: int = 2000, max_dn_cost: float = 0.008, max_up_cost: float = 0.010, disk_gb: int = 50) -> list[dict]:
     q = {
         "verified": {"eq": True},
         "rentable": {"eq": True},
         "num_gpus": {"eq": 1},
-        "gpu_name": {"in": ["RTX 4090", "RTX 3090"]},
+        "gpu_name": {"in": gpu_names},
         "reliability2": {"gte": 0.96},
         "inet_down": {"gte": min_down},
         "inet_down_cost": {"lte": max_dn_cost},
@@ -97,14 +97,14 @@ def find_offers(key: str, exclude_ids: set[int], min_down: int = 2000, max_dn_co
     return out
 
 
-def select_offers(key: str, exclude_ids: set[int], disk_gb: int = 50) -> list[dict]:
+def select_offers(key: str, exclude_ids: set[int], gpu_names: list[str], disk_gb: int = 50) -> list[dict]:
     tiers = [
         (2000, 0.008, 0.010),
         (1000, 0.008, 0.010),
         (1000, 0.012, 0.015),
     ]
     for min_down, dc, uc in tiers:
-        offers = find_offers(key, exclude_ids, min_down=min_down, max_dn_cost=dc, max_up_cost=uc, disk_gb=disk_gb)
+        offers = find_offers(key, exclude_ids, gpu_names=gpu_names, min_down=min_down, max_dn_cost=dc, max_up_cost=uc, disk_gb=disk_gb)
         if offers:
             print(f"[offers] Tier inet_down>={min_down} $/GB<={dc}/{uc}: {len(offers)} offers", flush=True)
             return offers
@@ -244,7 +244,13 @@ def main() -> int:
     ap.add_argument("--poll-s", type=int, default=30)
     ap.add_argument("--max-wall-s", type=int, default=3600)
     ap.add_argument("--skip-approach2", action="store_true")
+    ap.add_argument("--gpu", default="RTX 3090", help="comma-separated Vast.ai GPU names")
+    ap.add_argument("--episodes", type=int, default=50)
+    ap.add_argument("--steps", type=int, default=2000)
+    ap.add_argument("--save-freq", type=int, default=1000)
+    ap.add_argument("--batch-size", type=int, default=16)
     args = ap.parse_args()
+    gpu_names = [g.strip() for g in args.gpu.split(",") if g.strip()]
 
     out_dir = Path(args.out_dir).expanduser().resolve()
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -264,7 +270,7 @@ def main() -> int:
     try:
         # Rent + verify SSH with exclude_ids retry
         for attempt in range(1, args.max_retries + 1):
-            offers = select_offers(key, exclude_ids, disk_gb=args.disk)
+            offers = select_offers(key, exclude_ids, gpu_names=gpu_names, disk_gb=args.disk)
             if not offers:
                 raise RuntimeError("No safe RTX 3090/4090 offers match strict cost/bandwidth filters.")
             offer = offers[0]
@@ -283,7 +289,15 @@ def main() -> int:
                     raise
 
         # Clone repo & launch detached suite
-        env_prefix = "SKIP_APPROACH2=1 " if args.skip_approach2 else ""
+        envs = [
+            f"SMOLVLA_EPISODES={args.episodes}",
+            f"SMOLVLA_STEPS={args.steps}",
+            f"SMOLVLA_SAVE_FREQ={args.save_freq}",
+            f"SMOLVLA_BS={args.batch_size}",
+        ]
+        if args.skip_approach2:
+            envs.append("SKIP_APPROACH2=1")
+        env_prefix = " ".join(envs) + " "
         setup_cmd = (
             "set -euo pipefail; "
             "mkdir -p /workspace /root/.cache/huggingface; "

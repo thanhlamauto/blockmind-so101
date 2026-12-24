@@ -117,6 +117,7 @@ def main():
     ap.add_argument("--max-steps", type=int, default=120)
     ap.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
     ap.add_argument("--task", default=TASK_TEXT)
+    ap.add_argument("--n-action-steps", type=int, default=None)
     ap.add_argument("--out", default="results/smolvla_sim.json")
     ap.add_argument("--strip-out", default="smolvla_rollout.png")
     a = ap.parse_args()
@@ -124,8 +125,17 @@ def main():
 
     t0 = time.perf_counter()
     policy, preprocessor, postprocessor = load_policy_and_processors(a.checkpoint, a.device)
+    if a.n_action_steps is not None:
+        policy.config.n_action_steps = int(a.n_action_steps)
     input_keys = list(policy.config.input_features.keys())
-    print("Loaded checkpoint:", a.checkpoint, "input_keys:", input_keys, "fps:", a.fps, "decim:", decim, flush=True)
+    print(
+        "Loaded checkpoint:", a.checkpoint,
+        "input_keys:", input_keys,
+        "fps:", a.fps,
+        "decim:", decim,
+        "n_action_steps:", getattr(policy.config, "n_action_steps", None),
+        flush=True,
+    )
 
     cubes = ["red", "blue"]
     sim = SimRobot(cubes, mesh_collisions=False)
@@ -201,6 +211,7 @@ def main():
         task=a.task,
         seed=a.seed,
         max_steps=a.max_steps,
+        n_action_steps=int(getattr(policy.config, "n_action_steps", 0)),
         input_keys=input_keys,
         success=wins,
         trials=a.episodes,
