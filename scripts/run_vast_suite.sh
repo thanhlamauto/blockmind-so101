@@ -53,18 +53,32 @@ else
 fi
 
 SMOLVLA_EPISODES=${SMOLVLA_EPISODES:-50}
+SMOLVLA_FPS=${SMOLVLA_FPS:-10}
+SMOLVLA_SINGLE_MODE=${SMOLVLA_SINGLE_MODE:-0}
 SMOLVLA_STEPS=${SMOLVLA_STEPS:-2000}
 SMOLVLA_SAVE_FREQ=${SMOLVLA_SAVE_FREQ:-1000}
 SMOLVLA_BS=${SMOLVLA_BS:-16}
+SMOLVLA_EVAL_NA=${SMOLVLA_EVAL_NA:-15}
+EVAL_MAX_STEPS=$(( 12 * SMOLVLA_FPS ))
 
-echo "=== [STEP 2a] Generate ${SMOLVLA_EPISODES} agent-coded RGB demos ($(date -u +%FT%TZ)) ==="
-rm -rf /workspace/data/so101_agent_red_on_blue_*
+GEN_EXTRA=()
+DS_PREFIX="so101_agent_red_on_blue"
+if [[ "$SMOLVLA_SINGLE_MODE" == "1" ]]; then
+  GEN_EXTRA=(--single-mode)
+  DS_PREFIX="so101_fps${SMOLVLA_FPS}_single"
+fi
+
+echo "=== [STEP 2a] Generate ${SMOLVLA_EPISODES} RGB demos (FPS=${SMOLVLA_FPS}, single_mode=${SMOLVLA_SINGLE_MODE}) ($(date -u +%FT%TZ)) ==="
+rm -rf /workspace/data/${DS_PREFIX}_*
 python3 scripts/gen_agent_rgb_demos.py \
   --episodes "$SMOLVLA_EPISODES" \
+  --fps "$SMOLVLA_FPS" \
+  --encoder-threads 4 \
+  "${GEN_EXTRA[@]}" \
   --root /workspace/data \
-  --name so101_agent_red_on_blue \
+  --name "$DS_PREFIX" \
   --seed 0
-DATA_DIR=$(ls -dt /workspace/data/so101_agent_red_on_blue_* | head -n 1)
+DATA_DIR=$(ls -dt /workspace/data/${DS_PREFIX}_* | head -n 1)
 DS_NAME=$(basename "$DATA_DIR")
 echo "DATA_DIR=$DATA_DIR DS_NAME=$DS_NAME"
 
@@ -122,18 +136,38 @@ else
   fi
 fi
 
-# OOM guard when using batch size > 32
+# OOM guard fallback chain: 64 -> 48 -> 32
 if [[ "$SMOLVLA_BS" -gt 32 ]]; then
-  echo "=== [STEP 2b+] OOM probe at batch_size=${SMOLVLA_BS} ($(date -u +%FT%TZ)) ==="
-  rm -rf /workspace/outputs/oom_probe
-  if lerobot-train "${COMMON_ARGS[@]}" "${EXTRA_FLAG[@]}" --batch_size="$SMOLVLA_BS" --steps=3 --save_freq=0 --output_dir=/workspace/outputs/oom_probe > /workspace/oom_probe.log 2>&1; then
-    echo "OOM probe PASSED at batch_size=${SMOLVLA_BS}"
-  else
-    echo "OOM probe FAILED at batch_size=${SMOLVLA_BS}; falling back to 32. Tail:"
-    tail -n 20 /workspace/oom_probe.log || true
-    SMOLVLA_BS=32
+  BS_TRY="$SMOLVLA_BS"
+  BS_OK=0
+  for cand in "$BS_TRY" 48 32; do
+    if [[ "$cand" -gt "$BS_TRY" ]]; then
+      continue
+    fi
+    if [[ "$cand" -eq 32 ]]; then
+      SMOLVLA_BS=32
+      echo "Falling back to batch_size=32"
+      BS_OK=1
+      break
+    fi
+    echo "=== [STEP 2b+] OOM probe at batch_size=${cand} ($(date -u +%FT%TZ)) ==="
+    rm -rf /workspace/outputs/oom_probe
+    if lerobot-train "${COMMON_ARGS[@]}" "${EXTRA_FLAG[@]}" --batch_size="$cand" --steps=3 --save_freq=0 --output_dir=/workspace/outputs/oom_probe > "/workspace/oom_probe_${cand}.log" 2>&1; then
+      echo "OOM probe PASSED at batch_size=${cand}"
+      SMOLVLA_BS="$cand"
+      BS_OK=1
+      rm -rf /workspace/outputs/oom_probe
+      break
+    else
+      echo "OOM probe FAILED at batch_size=${cand}. Tail:"
+      tail -n 12 "/workspace/oom_probe_${cand}.log" || true
+      rm -rf /workspace/outputs/oom_probe
+    fi
+  done
+  if [[ "$BS_OK" -ne 1 ]]; then
+    echo "No batch size passed OOM probe"
+    exit 1
   fi
-  rm -rf /workspace/outputs/oom_probe
 fi
 
 echo "=== [STEP 2c] Fine-tune SmolVLA ${SMOLVLA_STEPS} steps (bs=${SMOLVLA_BS}, save_freq=${SMOLVLA_SAVE_FREQ}) ($(date -u +%FT%TZ)) ==="
@@ -144,11 +178,11 @@ lerobot-train \
   --batch_size="$SMOLVLA_BS" \
   --steps="$SMOLVLA_STEPS" \
   --save_freq="$SMOLVLA_SAVE_FREQ" \
-  --log_freq=200 \
+  --log_freq=250 \
   --output_dir=/workspace/outputs/smolvla_sim
 echo "=== [STEP 2c DONE] ($(date -u +%FT%TZ)) ==="
 
-echo "=== [STEP 2d] Evaluate SmolVLA checkpoints (50 unseen layouts each) ($(date -u +%FT%TZ)) ==="
+echo "=== [STEP 2d] Evaluate SmolVLA checkpoints (50 unseen layouts, FPS=${SMOLVLA_FPS}, max_steps=${EVAL_MAX_STEPS}) ($(date -u +%FT%TZ)) ==="
 MID_NAME=$(printf "%06d" "$SMOLVLA_SAVE_FREQ")
 FINAL_NAME=$(printf "%06d" "$SMOLVLA_STEPS")
 CKPT_MID="/workspace/outputs/smolvla_sim/checkpoints/${MID_NAME}/pretrained_model"
@@ -160,23 +194,23 @@ fi
 if [[ -d "$CKPT_MID" && "$MID_NAME" != "$FINAL_NAME" ]]; then
   python3 scripts/eval_smolvla_sim.py \
     --checkpoint "$CKPT_MID" \
-    --episodes 50 --seed 999 --fps 10 --img-h 240 --img-w 320 --max-steps 120 \
+    --episodes 50 --seed 999 --fps "$SMOLVLA_FPS" --img-h 240 --img-w 320 --max-steps "$EVAL_MAX_STEPS" \
     --out /workspace/results/smolvla_mid.json \
     --strip-out /workspace/results/smolvla_rollout_mid.png
 fi
 
 python3 scripts/eval_smolvla_sim.py \
   --checkpoint "$CKPT_LAST" \
-  --episodes 50 --seed 999 --fps 10 --img-h 240 --img-w 320 --max-steps 120 \
+  --episodes 50 --seed 999 --fps "$SMOLVLA_FPS" --img-h 240 --img-w 320 --max-steps "$EVAL_MAX_STEPS" \
   --out /workspace/results/smolvla_sim.json \
   --strip-out /workspace/results/smolvla_rollout.png
 
 python3 scripts/eval_smolvla_sim.py \
   --checkpoint "$CKPT_LAST" \
-  --n-action-steps 15 \
-  --episodes 50 --seed 999 --fps 10 --img-h 240 --img-w 320 --max-steps 120 \
-  --out /workspace/results/smolvla_sim_na15.json \
-  --strip-out /workspace/results/smolvla_rollout_na15.png
+  --n-action-steps "$SMOLVLA_EVAL_NA" \
+  --episodes 50 --seed 999 --fps "$SMOLVLA_FPS" --img-h 240 --img-w 320 --max-steps "$EVAL_MAX_STEPS" \
+  --out /workspace/results/smolvla_sim_na.json \
+  --strip-out /workspace/results/smolvla_rollout_na.png
 
 echo "=== [STEP 3] Bundle results ($(date -u +%FT%TZ)) ==="
 if [[ -d results/policies ]]; then

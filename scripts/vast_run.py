@@ -246,9 +246,12 @@ def main() -> int:
     ap.add_argument("--skip-approach2", action="store_true")
     ap.add_argument("--gpu", default="RTX 3090", help="comma-separated Vast.ai GPU names")
     ap.add_argument("--episodes", type=int, default=50)
+    ap.add_argument("--fps", type=int, default=10)
+    ap.add_argument("--single-mode", action="store_true")
     ap.add_argument("--steps", type=int, default=2000)
     ap.add_argument("--save-freq", type=int, default=1000)
     ap.add_argument("--batch-size", type=int, default=16)
+    ap.add_argument("--eval-na", type=int, default=15)
     args = ap.parse_args()
     gpu_names = [g.strip() for g in args.gpu.split(",") if g.strip()]
 
@@ -291,9 +294,12 @@ def main() -> int:
         # Clone repo & launch detached suite
         envs = [
             f"SMOLVLA_EPISODES={args.episodes}",
+            f"SMOLVLA_FPS={args.fps}",
+            f"SMOLVLA_SINGLE_MODE={1 if args.single_mode else 0}",
             f"SMOLVLA_STEPS={args.steps}",
             f"SMOLVLA_SAVE_FREQ={args.save_freq}",
             f"SMOLVLA_BS={args.batch_size}",
+            f"SMOLVLA_EVAL_NA={args.eval_na}",
         ]
         if args.skip_approach2:
             envs.append("SKIP_APPROACH2=1")
