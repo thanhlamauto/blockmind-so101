@@ -76,13 +76,10 @@ def find_offers(key: str, exclude_ids: set[int], gpu_names: list[str], min_down:
         "inet_down": {"gte": min_down},
         "inet_down_cost": {"lte": max_dn_cost},
         "inet_up_cost": {"lte": max_up_cost},
-        "cpu_cores_effective": {"gte": 6},
-        "cpu_ram": {"gte": 20000},
         "disk_space": {"gte": disk_gb},
-        "cuda_max_good": {"gte": 12.1},
         "order": [["dph_total", "asc"]],
         "type": "on-demand",
-        "limit": 25,
+        "limit": 30,
     }
     res = api_call(key, "POST", "/bundles/", q)
     offers = res.get("offers", [])
@@ -92,6 +89,12 @@ def find_offers(key: str, exclude_ids: set[int], gpu_names: list[str], min_down:
         if oid in exclude_ids:
             continue
         if not is_safe_geo(o.get("geolocation", "")):
+            continue
+        if float(o.get("cpu_cores_effective", 0)) < 6:
+            continue
+        if float(o.get("cpu_ram", 0)) < 20000:
+            continue
+        if float(o.get("cuda_max_good", 0)) < 12.1:
             continue
         out.append(o)
     return out
