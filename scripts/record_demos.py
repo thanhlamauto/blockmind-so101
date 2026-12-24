@@ -58,6 +58,7 @@ def main():
     ap.add_argument("--root")
     ap.add_argument("--seed", type=int, default=None)
     ap.add_argument("--fake", action="store_true")
+    ap.add_argument("--overhead", action="store_true", help="also record simulated overhead camera as 'top'")
     a = ap.parse_args()
     from lerobot.datasets.lerobot_dataset import LeRobotDataset
 
@@ -75,6 +76,8 @@ def main():
         robot = RealRobot(cubes, dict(max_speed=1.2), follower=FakeFollower(sim), realtime=False)
         robot.capture = lambda c: (sim.render("wrist"), Camera.wrist(robot.joints()))
         grab = {"wrist": lambda: sim.render("wrist")}
+        if a.overhead:
+            grab["top"] = lambda: sim.render("overhead")
     else:
         print("The arm will move by itself for a long time. Keep one hand on the power switch.")
         if input("Type MOVE to continue: ") != "MOVE":

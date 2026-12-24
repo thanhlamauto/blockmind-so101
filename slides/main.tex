@@ -1,261 +1,1242 @@
-\documentclass[aspectratio=169,11pt]{beamer}
-\usetheme[progressbar=frametitle,numbering=fraction,block=fill]{metropolis}
+\documentclass[aspectratio=169,10pt]{beamer}
+\usetheme{default}
+\setbeamertemplate{navigation symbols}{}
+
 \usepackage{fontspec}
-\IfFontExistsTF{Inter}{\setsansfont{Inter}[Scale=0.92]}{}
-\usepackage{booktabs,amsmath,amssymb,tikz,graphicx}
-\usetikzlibrary{arrows.meta,positioning,calc}
-\definecolor{cblue}{HTML}{257DE0}\definecolor{corange}{HTML}{D9571A}\definecolor{caqua}{HTML}{008F73}\definecolor{ink}{HTML}{16202E}
+\setsansfont{Avenir Next}[
+  UprightFont    = *,
+  BoldFont       = {Avenir Next Demi Bold},
+  ItalicFont     = {* Italic},
+  BoldItalicFont = {Avenir Next Demi Bold Italic},
+  Scale          = 0.96
+]
+\setmonofont{Menlo}[Scale=0.83]
+
+\usepackage{amsmath,amssymb,amsthm,booktabs,mathtools,graphicx,hyperref,tikz,colortbl}
+\usetikzlibrary{arrows.meta,positioning,calc,decorations.pathreplacing,fit,backgrounds}
+
+% Color-blind safe semantic palette (modern dark-slate academic theme)
+\definecolor{ink}{HTML}{16202E}
+\definecolor{positive}{HTML}{0173B2}   % blue: advantage, correct, ours
+\definecolor{negative}{HTML}{DE8F05}   % orange: limitation, open-loop, raw
+\definecolor{emphasis}{HTML}{029E73}   % green: highlight, key finding, real
+\definecolor{vla}{HTML}{7B4B94}        % purple: end-to-end SmolVLA
+\definecolor{agentic}{HTML}{475569}    % slate: exploratory agentic VLM (Astra / CaP)
+\definecolor{neutral}{gray}{0.52}
+\definecolor{softbg}{HTML}{F4F6F9}
+
+\newcommand{\pos}[1]{\textcolor{positive}{\textbf{#1}}}
+\newcommand{\con}[1]{\textcolor{negative}{\textbf{#1}}}
+\newcommand{\HL}[1]{\textcolor{emphasis}{\textbf{#1}}}
+\newcommand{\bignum}[2]{{\color{#1}\bfseries\fontsize{26}{28}\selectfont #2}}
+\newcommand{\remark}[1]{{\footnotesize\color{black!60}#1}}
+\newcommand{\blk}[4]{%
+  \fill[#1,rounded corners=1.2pt] (#2,#3) rectangle ++(0.68,0.68);
+  \node[white,font=\bfseries\footnotesize] at (#2+0.34,#3+0.34) {#4};%
+}
+
+% Custom modern flat styling (Metropolis-inspired, zero external theme dependency)
 \setbeamercolor{normal text}{fg=ink,bg=white}
+\setbeamercolor{structure}{fg=ink}
 \setbeamercolor{frametitle}{bg=ink,fg=white}
-\setbeamercolor{progress bar}{fg=cblue,bg=cblue!20}
-\setbeamercolor{alerted text}{fg=cblue}
-\setbeamersize{text margin left=9mm,text margin right=9mm}
-\setbeamertemplate{itemize item}{\color{cblue}\textbullet}
+\setbeamercolor{alerted text}{fg=positive}
+\setbeamercolor{title}{fg=ink}
+\setbeamercolor{subtitle}{fg=ink!75}
+\setbeamercolor{author}{fg=ink}
+\setbeamercolor{institute}{fg=ink!70}
+\setbeamercolor{date}{fg=ink!65}
+\setbeamercolor{block title}{bg=positive,fg=white}
+\setbeamercolor{block body}{bg=positive!7,fg=ink}
+\setbeamercolor{block title alerted}{bg=negative,fg=white}
+\setbeamercolor{block body alerted}{bg=negative!9,fg=ink}
+\setbeamercolor{block title example}{bg=emphasis,fg=white}
+\setbeamercolor{block body example}{bg=emphasis!8,fg=ink}
+\setbeamercolor{button}{bg=positive,fg=white}
+\setbeamerfont{title}{size=\LARGE,series=\bfseries}
+\setbeamerfont{subtitle}{size=\normalsize}
+\setbeamerfont{frametitle}{size=\large,series=\bfseries}
+\setbeamerfont{block title}{size=\small,series=\bfseries}
+\setbeamersize{text margin left=8mm,text margin right=8mm}
+\setbeamertemplate{itemize item}{\color{positive}\textbullet}
+\setbeamertemplate{itemize subitem}{\color{neutral}--}
+\setbeamertemplate{enumerate items}[default]
+\setbeamertemplate{bibliography item}[text]
+\setbeamertemplate{blocks}[default]
+
+% Understated Physical Intelligence-style left-accent callout
+\newcommand{\picard}[3][positive]{%
+  \noindent\begin{tikzpicture}
+    \node[anchor=north west, inner xsep=9pt, inner ysep=6.5pt, fill=softbg,
+          text width=\dimexpr\linewidth-20.2pt\relax, align=left] (b) {%
+      {\footnotesize\bfseries\color{#1}#2}\par\vspace{2pt}%
+      {\footnotesize\color{ink}#3}%
+    };
+    \fill[#1] (b.north west) rectangle ([xshift=2.2pt]b.south west);
+  \end{tikzpicture}%
+}
+
+% Crisp frametitle bar — NO progress bar
+\setbeamertemplate{frametitle}{%
+  \nointerlineskip%
+  \begin{beamercolorbox}[wd=\paperwidth,ht=8.2mm,dp=2.6mm,leftskip=8mm,rightskip=8mm]{frametitle}%
+    \usebeamerfont{frametitle}\insertframetitle\strut
+  \end{beamercolorbox}%
+}
+
+% Minimalist footline: subtle page number only, no running title
+\setbeamertemplate{footline}{%
+  \leavevmode%
+  \hbox{%
+    \begin{beamercolorbox}[wd=\paperwidth,ht=3.4mm,dp=1.8mm,rightskip=7mm,right]{footline}%
+      \footnotesize\color{ink!38}\insertframenumber
+    \end{beamercolorbox}%
+  }%
+}
+
+% Minimalist typographic title page — ultra-clean, low text
+\setbeamertemplate{title page}{%
+  \vspace*{25mm}
+  {\fontsize{30}{34}\selectfont\bfseries\color{ink}\inserttitle\par}
+  \vspace{3.5mm}
+  {\large\color{ink!58}\insertsubtitle\par}
+  \vspace{18mm}
+  {\footnotesize\color{ink!72}\insertauthor\par}
+}
+
 \graphicspath{{../report/}{../report/figures/}{../media/}{figures/}}
 \input{../report/results}
-\newcommand{\bignum}[2]{{\color{#1}\bfseries\fontsize{30}{32}\selectfont #2}}
-\newcommand{\remark}[1]{{\footnotesize\color{black!60}#1}}
-\newcommand{\blk}[4]{\fill[#1,rounded corners=1.2pt] (#2,#3) rectangle ++(0.72,0.72); \node[white,font=\bfseries\footnotesize] at (#2+0.36,#3+0.36) {#4};}
 
-\tikzset{box/.style={draw=#1, very thick, rounded corners=3pt, minimum height=15mm, text width=25mm, align=center, fill=#1!8, font=\small}}
-\title{Block Stacking with the SO-101 Robot Arm}
-\subtitle{Closed-Loop Planning and Learning from Few Demonstrations \\[2mm] \footnotesize Introduction to Artificial Intelligence, IT3160E, class 176273}
-\author{Nguyễn Thanh Lâm \and Kiều Sơn Tùng \and Phạm Chí Bằng \and Lê Anh Minh \and Nguyễn Tất Hưng}
-\institute{Lecturer: Đàm Quang Tuấn \\ School of Information and Communication Technology, HUST}
+\tikzset{
+  pbox/.style={draw=#1, thick, rounded corners=3pt, minimum height=12mm,
+               text width=21.5mm, align=center, fill=#1!8, font=\small},
+  sbox/.style={draw=#1, thick, rounded corners=2.5pt, minimum height=10mm,
+               text width=28mm, align=center, fill=#1!8, font=\footnotesize},
+  ob/.style={draw=#1, thick, rounded corners=3pt, minimum height=12mm,
+             text width=21mm, align=center, fill=#1!8, font=\footnotesize},
+  off/.style={draw=#1, thick, rounded corners=2.5pt, minimum height=10.5mm,
+              text width=36mm, align=center, fill=#1!8, font=\footnotesize},
+  rbox/.style={draw=#1!75, thick, rounded corners=2.5pt, fill=white,
+               minimum height=6.4mm, align=center, font=\scriptsize, text=ink},
+  cbox/.style={draw=#1, thick, rounded corners=3pt, minimum height=12.5mm,
+               text width=31mm, align=center, fill=#1!8, font=\footnotesize, text=ink},
+  arr/.style={-{Latex[length=2.2mm]}, thick, color=ink!80}
+}
+
+\title{SO-101 Block Stacking}
+\subtitle{Closed-loop planning and learning}
+\author{Nguyễn Thanh Lâm \;$\cdot$\; Kiều Sơn Tùng \;$\cdot$\; Phạm Chí Bằng\\[2pt]Lê Anh Minh \;$\cdot$\; Nguyễn Tất Hưng}
+\institute{Lecturer: Đàm Quang Tuấn \;$\cdot$\; SoICT, HUST}
 \date{December 2026}
 
 \begin{document}
-\maketitle
 
-\begin{frame}{The task: build the towers the user asks for}
-\begin{columns}[c]
-\column{0.56\textwidth}\includegraphics[width=\linewidth]{scene.png}\\[1mm]\remark{Planning and learning are measured in simulation; first tests on the physical arm at the end.}
-\column{0.41\textwidth}\small
-\textbf{Goal:} red on green on blue.\\[2mm]
-\textbf{Given:} an SO-101 arm, a camera on its wrist, 25\,mm cubes on the table.\\[2mm]
-Blocks World from the textbook, without its three comforts:
-\begin{itemize}
-\item the state must be \alert{seen}
-\item actions can be \alert{out of reach}
-\item people \alert{move things}
-\end{itemize}
+% ============================================================================
+% SLIDE 1 — Title
+% ============================================================================
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+
+% ============================================================================
+% SLIDE 2 — Problem Framing (PI style: calm, concrete, low clutter)
+% ============================================================================
+\begin{frame}{Why physical stacking is hard}
+\small A \textbf{\$150 6-DoF arm}, one wrist RGB camera, no force sensor --- and real wooden bars.
+
+\vspace{5pt}
+\begin{columns}[T]
+\column{0.44\textwidth}
+  \centering
+  \includegraphics[height=0.29\textheight,trim=0 0 476 0,clip]{scene.png}\\[1pt]
+  \remark{MuJoCo simulation (25\,mm cubes)}\\[3pt]
+  \includegraphics[height=0.29\textheight]{real_stack3.jpg}\\[1pt]
+  \remark{Physical SO-101 (75$\times$25$\times$14.8\,mm bars)}
+
+\column{0.53\textwidth}
+  \small\textbf{Four things textbooks leave out:}
+  \vspace{3pt}
+  \begin{enumerate}\setlength{\itemsep}{3.5pt}\footnotesize
+    \item \textbf{No state given:} estimate $(x,y,\theta,h)$ from RGB; keep a belief for hidden blocks.
+    \item \textbf{Physics breaks logic:} valid plans still fail on jaw gap, reach, or blind camera angles.
+    \item \textbf{The world shifts:} a bump or a human move breaks open-loop plans; re-sense every step.
+    \item \textbf{One task, three paradigms:} test \pos{classical AI}, \HL{flow matching}, and \con{PPO} side by side.
+  \end{enumerate}
+  \vspace{6pt}
+  \picard[emphasis]{The question}{Can classical AI run the real arm with \textbf{zero training data} --- and teach learned policies?}
 \end{columns}
 \end{frame}
 
-\begin{frame}{One loop joins perception, CSP, search and motion}
-\centering
-\begin{tikzpicture}[node distance=8mm, >=Latex]
-\node[box=cblue] (see) {\textbf{Look}\\5 wrist views};
-\node[box=cblue, right=of see] (bel) {\textbf{Belief}\\towers, poses};
-\node[box=corange, right=of bel] (csp) {\textbf{CSP}\\free slots};
-\node[box=corange, right=of csp] (plan) {\textbf{A*}\\cheapest plan};
-\node[box=caqua, below=12mm of csp, xshift=16mm] (act) {\textbf{Act}\\one move};
-\draw[->,thick] (see)--(bel); \draw[->,thick] (bel)--(csp); \draw[->,thick] (csp)--(plan);
-\draw[->,thick] (plan.south) |- (act.east);
-\draw[->,thick] (act.west) -| node[pos=0.25,below,font=\small,text=black!65] {after \textbf{every} move} (see.south);
-\end{tikzpicture}
+% ============================================================================
+% SLIDE 3 — Abstract 2-layer robotics overview (Plan vs. Execute)
+% ============================================================================
+\begin{frame}{How modern robots split the task: plan vs.\ execute}
+\small Most capable robot stacks separate \textbf{what to do next} from \textbf{how to move the joints}.
 
-\vspace{4mm}
-If the world differs from what the plan predicted, the old plan is dropped and a new one is made.
+\vspace{4pt}
+\begin{center}
+\begin{tikzpicture}[>=Latex]
+  % Top band: High-level Planning
+  \fill[positive!6, rounded corners=4pt] (0,2.30) rectangle (13.8,3.80);
+  \draw[positive!55, thick, rounded corners=4pt] (0,2.30) rectangle (13.8,3.80);
+  \node[align=left, anchor=west, font=\footnotesize, text=ink] at (0.28,3.05) {%
+    \textbf{\color{positive}High-level: Plan}\\
+    \scriptsize ``what to do next?''\\
+    \scriptsize \color{neutral}0.1--1\,Hz
+  };
+  \node[draw=neutral!80, thick, rounded corners=3pt, fill=white,
+        text width=28.5mm, minimum height=11mm, align=center, font=\footnotesize]
+        (vlm) at (5.26,3.05) {%
+    \textbf{VLM Subtask Plan}\\
+    \scriptsize $\pi_{0.5}$, SayCan: open goals
+  };
+  \node[draw=neutral!80, thick, rounded corners=3pt, fill=white,
+        text width=28.5mm, minimum height=11mm, align=center, font=\footnotesize]
+        (cap) at (8.60,3.05) {%
+    \textbf{Code / Agentic VLM}\\
+    \scriptsize Astra, CaP: writes skill code
+  };
+  \node[draw=positive, very thick, rounded corners=3pt, fill=positive!10,
+        text width=28.5mm, minimum height=11mm, align=center, font=\footnotesize]
+        (tamp) at (11.94,3.05) {%
+    \textbf{Classical TAMP (Ours)}\\
+    \scriptsize 0 data, CPU, optimal order
+  };
+
+  % Middle connector: Bidirectional arrows
+  \draw[arr, color=positive] (6.30,2.30) -- (6.30,1.50);
+  \node[anchor=east, font=\scriptsize, text=ink!80] at (6.12,1.90) {next subtask: \texttt{move(block, from, to)}};
+  \draw[arr, color=emphasis] (7.50,1.50) -- (7.50,2.30);
+  \node[anchor=west, font=\scriptsize, text=ink!80] at (7.68,1.90) {updated world state};
+
+  % Bottom band: Low-level Execution
+  \fill[emphasis!6, rounded corners=4pt] (0,0.00) rectangle (13.8,1.50);
+  \draw[emphasis!55, thick, rounded corners=4pt] (0,0.00) rectangle (13.8,1.50);
+  \node[align=left, anchor=west, font=\footnotesize, text=ink] at (0.28,0.75) {%
+    \textbf{\color{emphasis}Low-level: Execute}\\
+    \scriptsize ``how to move 6 joints?''\\
+    \scriptsize \color{neutral}10--50\,Hz
+  };
+  \node[draw=positive, thick, rounded corners=3pt, fill=white,
+        text width=28.5mm, minimum height=10.5mm, align=center, font=\footnotesize]
+        (eik) at (5.26,0.75) {%
+    \textbf{IK + Trajectories}\\
+    \scriptsize \emph{Real arm}: 0 data, mm
+  };
+  \node[draw=emphasis, thick, rounded corners=3pt, fill=white,
+        text width=28.5mm, minimum height=10.5mm, align=center, font=\footnotesize]
+        (efm) at (8.60,0.75) {%
+    \textbf{Flow Matching (IL)}\\
+    \scriptsize \emph{Sim study}: $\pi_0$/SmolVLA
+  };
+  \node[draw=negative, thick, rounded corners=3pt, fill=white,
+        text width=28.5mm, minimum height=10.5mm, align=center, font=\footnotesize]
+        (erl) at (11.94,0.75) {%
+    \textbf{PPO + DR (RL)}\\
+    \scriptsize \emph{Sim study}: trial lift
+  };
+\end{tikzpicture}
+\end{center}
+
+\vspace{5pt}
+\picard[positive]{Where VLAs \& agentic robots sit}{VLAs ($\pi_0$, SmolVLA) pair a \textbf{VLM} with \textbf{Flow Matching}; agentic stacks (Astra, Code-as-Policies) write code calling skills. Our split runs classical planning on the real arm while studying IL and RL in sim.}
 \end{frame}
 
-\begin{frame}{State and actions are STRIPS facts}
+% ============================================================================
+% SLIDE 4 — Frontier SOTA (pi_1) vs. Project Scope
+% ============================================================================
+\begin{frame}{Frontier SOTA ($\pi_1$) --- and our project scope}
+\small Frontier models scale the same two-clock loop; we isolate its core pieces on a \$150 arm.
+
+\vspace{7pt}
 \begin{columns}[T]
-\column{0.50\textwidth}
-\textbf{move(b, x, y)}: take $b$ off $x$, put it on $y$\\[2mm]
-\small
-\begin{tabular}{@{}lp{0.76\linewidth}@{}}
+\column{0.51\textwidth}
+  \small\textbf{Frontier SOTA ($\pi_0 \to \pi_1$)}
+  \vspace{3pt}
+  \begin{center}
+  \footnotesize\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.18}
+  \begin{tabular}{@{}ll@{}}
+  \toprule
+  \textbf{Model} & \textbf{Core mechanism} \\
+  \midrule
+  $\pi_0$ (2024) & 3B VLM + Flow Matching (50\,Hz) \\
+  $\pi_{0.5}$--$\pi_{0.6}$ & subtask plans + corrections \\
+  \textbf{$\pi_1$ (Dec 2026)} & 8B MoT (vision, action, video) \\
+  \bottomrule
+  \end{tabular}
+  \end{center}
+  \vspace{4pt}
+  \begin{itemize}\setlength{\itemsep}{3pt}\footnotesize
+    \item \textbf{$\pi_1$ dual-clock:} macro-plan \textbf{1--2\,s} $\to$ micro-action \textbf{250\,ms}.
+    \item \textbf{Cost:} massive robot/video data + GPU clusters.
+  \end{itemize}
+
+\column{0.45\textwidth}
+  \picard[positive]{In scope (\$150 SO-101, CPU)}{%
+    \begin{itemize}\setlength{\itemsep}{2pt}\footnotesize
+      \item \textbf{Plan:} Classical TAMP (0 data, optimal).
+      \item \textbf{Execute:} \texttt{IK} (real), \texttt{Flow}, \texttt{PPO}, \texttt{SmolVLA} (sim).
+    \end{itemize}
+  }
+
+  \vspace{7pt}
+  \picard[negative]{Out of scope}{Pretraining billion-param VLMs or pixel RL on real hardware.}
+\end{columns}
+\end{frame}
+
+% ============================================================================
+% SLIDE 5 — Problem statement & evaluation
+% ============================================================================
+\begin{frame}{Problem statement \& evaluation}
+\small Formalising the desk stacking task --- and the three levels we use to measure it.
+
+\vspace{7pt}
+\begin{columns}[T]
+\column{0.43\textwidth}
+  \picard[positive]{The task}{%
+    \begin{itemize}\setlength{\itemsep}{2.5pt}\footnotesize
+      \item \textbf{Given:} 3--5 blocks on a desk, target tower (e.g.\ \texttt{G$\to$Y$\to$S}), one wrist RGB camera.
+      \item \textbf{Output:} 6-DoF joint moves $q(t)$ building the target tower cleanly.
+      \item \textbf{Twist:} blocks may be hidden or moved mid-run.
+    \end{itemize}
+  }
+
+  \vspace{6pt}
+  \picard[negative]{Constraints}{No depth or force sensor; MuJoCo sim + \$150 real SO-101 arm, real jaw clearance \& reach, laptop CPU.}
+
+\column{0.54\textwidth}
+  \small\textbf{How we evaluate (3 levels)}
+  \vspace{2pt}
+  \begin{center}
+  \footnotesize\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.04}
+  \begin{tabular}{@{}lp{0.66\linewidth}@{}}
+  \toprule
+  \textbf{Level} & \textbf{Protocol \& key metric} \\
+  \midrule
+  \textbf{1. Algorithms} & Vision (146 poses), CSP (9 slots), A* (5 blocks vs.\ UCS) \\
+  \textbf{2. MuJoCo sim} & Closed-loop (50 tasks); \texttt{IK/IL/PPO} (200 ea.) \& \texttt{SmolVLA} (50 eps) \\
+  \textbf{3. Real arm} & 4 desk tasks $\times$ 10 random trials, zero help \\
+  \bottomrule
+  \end{tabular}
+  \end{center}
+  \vspace{-1pt}
+  \remark{Adapted from AIMA/IPC, Diffusion Policy, DR \& LeRobot.}
+  \vspace{3pt}
+  \begin{center}
+  \begin{tabular}{@{}c@{\hspace{5pt}}c@{\hspace{5pt}}c@{}}
+    \includegraphics[height=0.19\textheight]{real_before.jpg} &
+    \raisebox{0.085\textheight}{\color{positive}\Large$\longrightarrow$} &
+    \includegraphics[height=0.19\textheight]{real_stack3.jpg} \\[-1pt]
+    \remark{Before: flat bars} & & \remark{After: 3-bar tower} \\
+  \end{tabular}
+  \end{center}
+\end{columns}
+\end{frame}
+
+% ============================================================================
+% SLIDE 6 — Our five approaches (5 clean horizontal rows)
+% ============================================================================
+\begin{frame}{Our five approaches}
+\small Five distinct ways to control the SO-101 --- four benchmarked plus one exploratory agentic VLM.
+
+\vspace{3pt}
+\begin{center}
+\begin{tikzpicture}[>=Latex]
+  % 5 rows: y = 4.40, 3.30, 2.20, 1.10, 0.00 (height 0.92 cm, gap 0.18 cm)
+  % Row 1: Classical TAMP + IK (4 boxes across 3.20..11.38)
+  \fill[emphasis!8, rounded corners=3pt] (0,3.94) rectangle (14.0,4.86);
+  \fill[emphasis] (0,3.94) rectangle (0.12,4.86);
+  \node[anchor=west, align=left, font=\footnotesize, text=ink] at (0.28,4.40)
+    {\textbf{\color{emphasis}1. Classical}\\\scriptsize TAMP + IK};
+  \node[rbox=emphasis, text width=16mm] (a1) at (4.11,4.40)  {Look + 3D};
+  \node[rbox=emphasis, text width=16mm] (a2) at (6.23,4.40)  {Memory};
+  \node[rbox=emphasis, text width=16mm] (a3) at (8.35,4.40)  {CSP + A*};
+  \node[rbox=emphasis, text width=16mm] (a4) at (10.47,4.40) {IK (6 joints)};
+  \draw[arr, color=emphasis!85!black] (a1) -- (a2);
+  \draw[arr, color=emphasis!85!black] (a2) -- (a3);
+  \draw[arr, color=emphasis!85!black] (a3) -- (a4);
+  \node[anchor=east, align=right, font=\scriptsize, text=ink] at (13.72,4.40)
+    {\textbf{Real \& sim}\\\color{neutral}0 data, re-senses};
+
+  % Row 2: Plan + Flow Matching (3 boxes across 3.20..11.37)
+  \fill[positive!8, rounded corners=3pt] (0,2.84) rectangle (14.0,3.76);
+  \fill[positive] (0,2.84) rectangle (0.12,3.76);
+  \node[anchor=west, align=left, font=\footnotesize, text=ink] at (0.28,3.30)
+    {\textbf{\color{positive}2. Plan + Flow}\\\scriptsize TAMP + IL};
+  \node[rbox=positive, text width=22.5mm] (b1) at (4.435,3.30)  {TAMP plan};
+  \node[rbox=positive, text width=22.5mm] (b2) at (7.285,3.30)  {Flow / MSE net};
+  \node[rbox=positive, text width=22.5mm] (b3) at (10.135,3.30) {6 joints (chunks)};
+  \draw[arr, color=positive] (b1) -- (b2);
+  \draw[arr, color=positive] (b2) -- (b3);
+  \node[anchor=east, align=right, font=\scriptsize, text=ink] at (13.72,3.30)
+    {\textbf{Sim}\\\color{neutral}50 agent state};
+
+  % Row 3: Fine-tune VLA (SmolVLA)
+  \fill[vla!9, rounded corners=3pt] (0,1.74) rectangle (14.0,2.66);
+  \fill[vla] (0,1.74) rectangle (0.12,2.66);
+  \node[anchor=west, align=left, font=\footnotesize, text=ink] at (0.28,2.20)
+    {\textbf{\color{vla}3. Fine-tune VLA}\\\scriptsize SmolVLA};
+  \node[rbox=vla, text width=22.5mm] (c1) at (4.435,2.20)  {Top+Wrist + text};
+  \node[rbox=vla, text width=22.5mm] (c2) at (7.285,2.20)  {VLM + Flow head};
+  \node[rbox=vla, text width=22.5mm] (c3) at (10.135,2.20) {6 joints (end-to-end)};
+  \draw[arr, color=vla] (c1) -- (c2);
+  \draw[arr, color=vla] (c2) -- (c3);
+  \node[anchor=east, align=right, font=\scriptsize, text=ink] at (13.72,2.20)
+    {\textbf{Sim}\\\color{neutral}50 agent RGB};
+
+  % Row 4: Trial RL (PPO + DR)
+  \fill[negative!9, rounded corners=3pt] (0,0.64) rectangle (14.0,1.56);
+  \fill[negative] (0,0.64) rectangle (0.12,1.56);
+  \node[anchor=west, align=left, font=\footnotesize, text=ink] at (0.28,1.10)
+    {\textbf{\color{negative}4. Trial RL}\\\scriptsize PPO + DR};
+  \node[rbox=negative, text width=22.5mm] (d1) at (4.435,1.10)  {Noisy pose + joints};
+  \node[rbox=negative, text width=22.5mm] (d2) at (7.285,1.10)  {PPO policy};
+  \node[rbox=negative, text width=22.5mm] (d3) at (10.135,1.10) {6 joints (lift)};
+  \draw[arr, color=negative!90!black] (d1) -- (d2);
+  \draw[arr, color=negative!90!black] (d2) -- (d3);
+  \node[anchor=east, align=right, font=\scriptsize, text=ink] at (13.72,1.10)
+    {\textbf{Sim}\\\color{neutral}0 demos, 0--20\,mm};
+
+  % Row 5: Agentic VLM (Astra / CaP) — dashed border marks exploratory bonus
+  \fill[agentic!8, rounded corners=3pt] (0,-0.46) rectangle (14.0,0.46);
+  \draw[agentic!65, dashed, thick, rounded corners=3pt] (0,-0.46) rectangle (14.0,0.46);
+  \fill[agentic] (0,-0.46) rectangle (0.12,0.46);
+  \node[anchor=west, align=left, font=\footnotesize, text=ink] at (0.28,0.00)
+    {\textbf{\color{agentic}5. Agentic VLM}\\\scriptsize Opus 5.6 High};
+  \node[rbox=agentic, text width=22.5mm] (e1) at (4.435,0.00)  {RGB + prompt};
+  \node[rbox=agentic, text width=22.5mm] (e2) at (7.285,0.00)  {VLM writes code};
+  \node[rbox=agentic, text width=22.5mm] (e3) at (10.135,0.00) {\texttt{pick()} / \texttt{place()} IK};
+  \draw[arr, color=agentic] (e1) -- (e2);
+  \draw[arr, color=agentic] (e2) -- (e3);
+  \node[anchor=east, align=right, font=\scriptsize, text=ink] at (13.72,0.00)
+    {\textbf{Real \& sim}\\\color{neutral}zero-shot VLM};
+\end{tikzpicture}
+\end{center}
+
+\vspace{1pt}
+\remark{\textbf{Shared data engine:} Approach 1 \& our coding agent generate state + RGB demos for Approaches 2 \& 3; Approach 5 tests agentic code control.}
+\end{frame}
+
+% ============================================================================
+% SLIDE 7 — Approach 1 (Sim): Architecture & Closed-Loop Data Flow
+% ============================================================================
+\begin{frame}{Approach 1 (Sim): Architecture \& Closed-Loop Data Flow}
+\small Five CPU modules in a closed loop --- re-sensing after every move guards against slips and interference.
+
+\vspace{4pt}
+\begin{center}
+\begin{tikzpicture}[>=Latex]
+  % Top row (y = 2.55)
+  \node[cbox=positive] (p1) at (1.9,2.55) {\textbf{1.\ Perception}\\\scriptsize 5--7 wrist RGB $\to$ 3D IoU};
+  \node[cbox=positive] (p2) at (6.9,2.55) {\textbf{2.\ Belief State}\\\scriptsize towers, $(x,y,\theta)$ + hidden};
+  \node[cbox=positive] (p3) at (11.9,2.55) {\textbf{3.\ Slot CSP}\\\scriptsize MRV + FC $\to$ free $F_0, F_1$};
+
+  % Bottom row (y = 0.00)
+  \node[draw=ink!55, dashed, thick, rounded corners=3pt, minimum height=12.5mm,
+        text width=31mm, align=center, fill=softbg, font=\footnotesize, text=ink]
+        (env) at (1.9,0.00) {\textbf{SO-101 \& Desk}\\\scriptsize real arm or MuJoCo};
+  \node[cbox=emphasis] (p5) at (6.9,0.00) {\textbf{5.\ IK \& Skills}\\\scriptsize \texttt{pick()}/\texttt{place()} + hold?};
+  \node[cbox=positive] (p4) at (11.9,0.00) {\textbf{4.\ STRIPS + A*}\\\scriptsize $h_{\text{towers}}$ + \texttt{reach(t,j)}};
+
+  % Orthogonal loop arrows
+  \draw[arr] (env.north) -- node[midway, right=3pt, align=left, font=\scriptsize, text=ink!80] {wrist RGB\\(re-sense)} (p1.south);
+  \draw[arr] (p1.east) -- node[midway, above=3pt, font=\scriptsize, text=ink!80] {$(x,y,\theta,\text{lvl})$} (p2.west);
+  \draw[arr] (p2.east) -- node[midway, above=3pt, font=\scriptsize, text=negative!90!black] {\textbf{init / changed}}
+                          node[midway, below=3pt, font=\scriptsize, text=ink!75] {occupied $xy$} (p3.west);
+  \draw[arr] (p3.south) -- node[midway, left=3pt, align=right, font=\scriptsize, text=ink!80] {slots $F_i$\\+ \texttt{reach(t,j)}} (p4.north);
+  \draw[arr] (p4.west) -- node[midway, above=3pt, font=\scriptsize, text=ink!80] {plan $\pi$}
+                          node[midway, below=3pt, font=\scriptsize, text=ink!75] {\texttt{move(b,x,y)}} (p5.east);
+  \draw[arr] (p5.west) -- node[midway, above=3pt, font=\scriptsize, text=ink!80] {6-DoF $q(t)$} (env.east);
+
+  % Fast path when belief matches expectation
+  \draw[arr, dashed, color=emphasis!90!black] (p2.south) --
+    node[midway, right=3pt, align=left, font=\scriptsize, text=emphasis!90!black] {\textbf{matches \& ok}\\pop next $\pi[k]$} (p5.north);
+\end{tikzpicture}
+\end{center}
+
+\vspace{6pt}
+\picard[emphasis]{Two feedback wires}{Kinematics feeds \texttt{reach(t,j)} into CSP \& A*; \texttt{sense()} checks every move and triggers replanning on drift or slip.}
+\end{frame}
+
+% ============================================================================
+% SLIDE 8 — 1. Perception (Sim): 3D Pose Without Depth
+% ============================================================================
+\begin{frame}{1.\ Perception (Sim): 3D Pose Without Depth}
+\small No depth camera: known block size + wrist FK let us project a virtual 3D box and maximise 2D IoU.
+
+\vspace{4pt}
+\begin{columns}[T]
+\column{0.37\textwidth}
+  \centering
+  \includegraphics[width=\linewidth,height=0.55\textheight,keepaspectratio,trim=970 0 0 0,clip]{scene.png}\\[2pt]
+  \remark{Sim wrist views: white 3D box fits;\\elevated red cube appears larger.}
+
+\column{0.60\textwidth}
+  \small\textbf{How 5--7 RGB views become $(x, y, \theta, \text{level})$:}
+  \vspace{2pt}
+  \begin{enumerate}\setlength{\itemsep}{3pt}\footnotesize
+    \item \textbf{Camera pose:} 6 joint angles $q$ + FK give exact 3D camera $(K, R, \text{pos})$.
+    \item \textbf{2D hull:} HSV mask extracts each block's convex silhouette (drops border-cut blobs).
+    \item \textbf{3D box fit:} project known-size 8 corners at \texttt{level 1,2,3}; Nelder--Mead maximises 2D IoU over $(x, y, \theta)$.
+    \item \textbf{Height \& merge:} higher blocks look larger $\Rightarrow$ max IoU picks \texttt{level}; keep view closest to image centre (\texttt{min\_iou = 0.7}).
+  \end{enumerate}
+
+  \vspace{6pt}
+  \begin{tabular}{@{}l@{\hspace{12pt}}l@{}}
+    \bignum{positive}{\percMm\,mm} & \bignum{positive}{\percN/\percN} \\[-1pt]
+    {\footnotesize median err (max \percMax\,mm)} & {\footnotesize exact heights from size}
+  \end{tabular}
+
+  \vspace{6pt}
+  \remark{\pos{Strength:} 0 data, CPU, \percMm\,mm sim.\\
+  \con{Weakness:} known size \& tuned HSV.}
+\end{columns}
+\end{frame}
+
+% ============================================================================
+% SLIDE 9 — 2. Belief & Closed-Loop (Sim): Tracking Hidden Blocks
+% ============================================================================
+\begin{frame}{2.\ Belief \& Closed-Loop (Sim): Tracking Hidden Blocks}
+\small Top views hide base blocks underneath towers; belief memory + post-move re-sensing catches drift.
+
+\vspace{3pt}
+\begin{columns}[T]
+\column{0.48\textwidth}
+  \centering
+  \includegraphics[width=\linewidth,height=0.38\textheight,keepaspectratio]{agent.pdf}\\[1pt]
+  \remark{4-step recovery walkthrough: \hyperlink{slide:backup-walk}{\beamerbutton{Backup 4}}.}
+  \vspace{2pt}
+  \begin{itemize}\setlength{\itemsep}{2pt}\footnotesize
+    \item \textbf{Memory:} stores tower lists \texttt{[[base,..,top]]} + $(xy,\theta)$ since hidden lower blocks are occluded.
+    \item \textbf{Drift check (\texttt{sense()}):} pops any top block shifted $>12$\,mm (\texttt{same\_spot}), re-matches it to detections.
+    \item \textbf{Replan trigger:} belief changed or grasp failed $\Rightarrow$ re-run CSP + A*.
+  \end{itemize}
+
+\column{0.49\textwidth}
+  \begin{center}
+  \begin{tikzpicture}[>=Latex]
+    \node[draw=positive, thick, rounded corners=3pt, fill=positive!8,
+          text width=20.5mm, minimum height=13mm, align=center, font=\footnotesize, text=ink]
+          (exp) at (0,0) {\textbf{Expected}\\\scriptsize\texttt{[[G,Y],[S]]}\\\color{neutral}(G hidden)};
+    \node[draw=negative, thick, rounded corners=3pt, fill=negative!10,
+          text width=20.5mm, minimum height=13mm, align=center, font=\footnotesize, text=ink]
+          (upd) at (4.45,0) {\textbf{Updated}\\\scriptsize\texttt{[[G],[Y],[S]]}\\\con{replan!}};
+    \draw[arr, color=negative!90!black] (exp.east) --
+      node[midway, above=2pt, font=\scriptsize, text=ink!85] {\texttt{sense()}}
+      node[midway, below=2pt, font=\scriptsize, text=ink!75] {Y $>12$\,mm} (upd.west);
+  \end{tikzpicture}
+  \end{center}
+  \vspace{3pt}
+  \begin{center}
+  \footnotesize\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.08}
+  \begin{tabular}{@{}lcc@{}}
+  \toprule
+  \textbf{50 tasks (sim)} & \textbf{Open} & \textbf{Closed} \\
+  \midrule
+  Cubes (25\,mm, calm) & \agentCalmOpen/50 & \pos{\agentCalmClosed/50} \\
+  Cubes (25\,mm, moved) & \con{\agentDistOpen/50} & \pos{\agentDistClosed/50} \\
+  Bars (75\,mm, calm) & \barCalmOpen/50 & \pos{\barCalmClosed/50} \\
+  Bars (75\,mm, moved) & \con{\barDistOpen/50} & \pos{\barDistClosed/50} \\
+  \bottomrule
+  \end{tabular}
+  \end{center}
+  \vspace{1pt}
+  \remark{Only \con{\neededWon/\neededAll} open-loop cube wins when replanning was needed (\lucky{} were luck).}\\[3pt]
+  \remark{\pos{Strength:} recovers cleanly, 0 training. \con{Weakness:} open-loop inside a grasp.}
+\end{columns}
+\end{frame}
+
+% ============================================================================
+% SLIDE 10 — 3. Slot CSP (Sim): Finding Reachable Free Spots
+% ============================================================================
+\begin{frame}{3.\ Slot CSP (Sim): Finding Reachable Free Spots}
+\small A* needs discrete temporary spots that stay clear of all towers, each other, and IK reach limits.
+
+\vspace{3pt}
+\begin{columns}[T]
+\column{0.48\textwidth}
+  \centering
+  \begin{tikzpicture}[scale=0.95]
+    % Desk outline
+    \fill[softbg, rounded corners=3pt] (0,0) rectangle (6.0,3.4);
+    \draw[ink!35, thick, rounded corners=3pt] (0,0) rectangle (6.0,3.4);
+    % Reachable band arc
+    \begin{scope}
+      \clip (0,0) rectangle (6.0,3.4);
+      \draw[positive!25, fill=positive!6] (0.55,1.70) circle (4.65);
+      \draw[positive!25, fill=softbg] (0.55,1.70) circle (1.45);
+    \end{scope}
+    % 2 cm grid dots inside reachable zone
+    \foreach \x in {2.1,2.7,3.3,3.9,4.5} {
+      \foreach \y in {0.6,1.2,1.8,2.4,3.0} {
+        \fill[ink!22] (\x,\y) circle (0.9pt);
+      }
+    }
+    % Robot base
+    \node[draw=ink!80, fill=white, thick, rounded corners=2pt, font=\scriptsize\bfseries,
+          minimum width=9mm, minimum height=7mm] at (0.55,1.70) {Base};
+    % Occupied towers + dashed clearance
+    \draw[negative!75, dashed, thick] (2.70,2.48) circle (0.62);
+    \fill[negative, rounded corners=1.2pt] (2.49,2.27) rectangle (2.91,2.69);
+    \node[white, font=\scriptsize\bfseries] at (2.70,2.48) {T0};
+    \node[negative!90!black, font=\scriptsize, above] at (2.70,3.08) {gap};
+
+    \draw[negative!75, dashed, thick] (3.78,1.08) circle (0.62);
+    \fill[negative, rounded corners=1.2pt] (3.57,0.87) rectangle (3.99,1.29);
+    \node[white, font=\scriptsize\bfseries] at (3.78,1.08) {T1};
+
+    % Chosen free slots
+    \draw[emphasis, very thick, fill=emphasis!15] (2.25,1.00) circle (0.30);
+    \node[emphasis!90!black, font=\scriptsize\bfseries] at (2.25,1.00) {F0};
+
+    \draw[emphasis, very thick, fill=emphasis!15] (4.55,2.42) circle (0.30);
+    \node[emphasis!90!black, font=\scriptsize\bfseries] at (4.55,2.42) {F1};
+
+    \node[anchor=south east, font=\scriptsize, text=ink!60] at (5.90,0.06) {top-down 2\,cm grid};
+  \end{tikzpicture}
+
+  \vspace{3pt}
+  \begin{itemize}\setlength{\itemsep}{2pt}\footnotesize
+    \item \textbf{Variables / Domain:} $n$ free spots $F_i$ on a 2\,cm grid with 3-level IK reach.
+    \item \textbf{Constraints:} pairwise distance $\ge \text{gap}$ (open jaw clearance).
+    \item \textbf{Solver:} Backtracking + \textbf{MRV} + \textbf{Forward Checking} (prefers workspace centre).
+  \end{itemize}
+
+\column{0.49\textwidth}
+  \centering
+  \includegraphics[width=\linewidth,height=0.45\textheight,keepaspectratio]{csp.pdf}\\[4pt]
+  \picard[positive]{Sim result (9 slots, 20 trials)}{MRV + FC cuts \textbf{20\,000 $\to$ \cspBothMed} assignments (\cspBothNine/20 solved).\\[2pt]\pos{Strength:} guaranteed jaw clearance. \con{Weakness:} slots fixed before A*.}
+\end{columns}
+\end{frame}
+
+% ============================================================================
+% SLIDE 11 — 4. STRIPS + A* (Sim): Physics-Aware Tower Planning
+% ============================================================================
+\begin{frame}{4.\ STRIPS + A* (Sim): Physics-Aware Tower Planning}
+\small Encoding IK reach as a logic precondition and counting double-moved blocks cuts search \speedup$\times$.
+
+\vspace{3pt}
+\begin{columns}[T]
+\column{0.48\textwidth}
+  \centering
+  \begin{tikzpicture}[scale=0.76]
+    \draw[very thick, ink!40] (-0.20,0) -- (2.00,0);
+    \blk{negative}{0.56}{0}{A}
+    \blk{positive}{0.56}{0.72}{B}
+    \node[font=\scriptsize\bfseries] at (0.90,-0.40) {Current $s$};
+
+    \draw[-{Latex[length=2.2mm]}, very thick, ink!70] (2.20,0.75) -- (3.00,0.75);
+
+    \draw[very thick, ink!40] (3.20,0) -- (5.40,0);
+    \blk{emphasis}{3.96}{0}{C}
+    \blk{negative}{3.96}{0.72}{A}
+    \blk{positive}{3.96}{1.44}{B}
+    \node[font=\scriptsize\bfseries] at (4.30,-0.40) {Goal $g$};
+  \end{tikzpicture}\\[2pt]
+  {\footnotesize $B$ is on $A$, yet $A$ must move $\Rightarrow$ goal-count \con{1}, $h_{\text{towers}}$ \pos{3}.}
+
+  \vspace{6pt}
+  \begin{itemize}\setlength{\itemsep}{3pt}\footnotesize
+    \item \textbf{Physics in STRIPS:} \pos{reach($t,j$)} precondition + height $\le 3$ removes {\textasciitilde}10\% unreachable level-3 loops.
+    \item \textbf{Admissible $h_{\text{towers}}$:} counts blocks that must leave \& return (\texttt{twice(b)}); turn cost $c = 1 + \alpha|\Delta\text{pan}| \ge 1$.
+    \item Schema \& proof: \hyperlink{slide:backup-strips}{\beamerbutton{Backup 1}} \hyperlink{slide:backup-proof}{\beamerbutton{Backup 3}}.
+  \end{itemize}
+
+\column{0.49\textwidth}
+  \centering
+  \includegraphics[width=\linewidth,height=0.45\textheight,keepaspectratio]{search.pdf}\\[4pt]
+  \picard[positive]{Sim result (5 blocks, 20 trials)}{A* + $h_{\text{towers}}$ expands \textbf{\speedup$\times$ fewer states} than UCS (\towFive{} vs.\ \ucsFive, 20/20 opt., \towMsFour\,ms vs.\ \hmaxMs\,s $h_{\max}$).\\[2pt]\con{Weakness:} needs exact kinematic reach model.}
+\end{columns}
+\end{frame}
+
+% ============================================================================
+% SLIDE 12 — 5. IK & Skills (Sim): Collision-Free Pick & Place
+% ============================================================================
+\begin{frame}{5.\ IK \& Skills (Sim): Collision-Free Pick \& Place}
+\small Turning symbolic \texttt{move(b,x,y)} into 6-DoF joint trajectories without bumping neighbouring blocks.
+
+\vspace{3pt}
+\begin{columns}[T]
+\column{0.49\textwidth}
+  \centering
+  \begin{tikzpicture}[xscale=0.95, yscale=0.88]
+    % Table and block
+    \draw[very thick, ink!55] (0.2,0.35) -- (6.3,0.35);
+    \node[anchor=east, font=\scriptsize, text=ink!60] at (6.25,0.12) {table};
+    \fill[negative, rounded corners=1.2pt] (2.85,0.35) rectangle (3.75,1.25);
+    \node[white, font=\scriptsize\bfseries] at (3.30,0.56) {block};
+
+    % Waypoints
+    \coordinate (w1) at (1.50,2.55);
+    \coordinate (w2) at (1.50,0.92);
+    \coordinate (w3) at (3.30,0.92);
+    \coordinate (w4) at (3.30,2.55);
+
+    \draw[arr, color=positive] (w1) -- node[midway, left=3pt, font=\scriptsize, text=ink!80] {descend} (w2);
+    \draw[arr, color=positive] (w2) -- (2.80,0.92);
+    \draw[positive, dashed, thick] (2.80,0.92) -- (w3);
+    \draw[arr, color=emphasis] (3.30,1.28) -- node[midway, right=3pt, font=\scriptsize, text=emphasis!90!black] {lift} (w4);
+
+    \fill[positive] (w1) circle (2.6pt);
+    \node[above=2pt, font=\scriptsize\bfseries, text=positive] at (w1) {1.\ above};
+    \fill[positive] (w2) circle (2.6pt);
+    \node[below=15pt, font=\scriptsize, text=ink] at (1.45,0.92) {2.\ \texttt{beside} (+7\,mm)};
+    \fill[emphasis] (w3) circle (2.6pt);
+    \draw[ink!45, thin] (3.62,0.92) -- (4.02,0.92);
+    \node[right=1pt, font=\scriptsize\bfseries, text=emphasis!90!black] at (4.02,0.92) {3.\ \texttt{at} (close jaw)};
+    \fill[emphasis] (w4) circle (2.6pt);
+    \node[above=2pt, font=\scriptsize\bfseries, text=emphasis!90!black] at (w4) {4.\ above / \texttt{TUCK}};
+  \end{tikzpicture}
+
+  \vspace{4pt}
+  \includegraphics[width=\linewidth,height=0.22\textheight,keepaspectratio]{bars.png}\\[1pt]
+  \remark{Sim execution strip: aligned top-down pick $\to$ 4-bar stack.}
+
+\column{0.48\textwidth}
+  \begin{itemize}\setlength{\itemsep}{3pt}\footnotesize
+    \item \textbf{Damped LS IK:} $\Delta q = J^\top(JJ^\top + \lambda I)^{-1}e$ solves 5 joints for top-down $(x,y,z,\theta)$; checks $90^\circ/180^\circ$ symmetry (\texttt{n\_sym}).
+    \item \textbf{L-approach (\texttt{beside}):} $+7$\,mm side clearance keeps the fixed finger from clipping the block.
+    \item \textbf{Smooth motion:} cubic smoothstep $s^2(3-2s)$ interpolation + settle steps.
+    \item \textbf{Hold check \& safe-drop:} \texttt{holding()} checks jaw stall ($q_5 > q_{\text{closed}}+0.04$); unreachable \texttt{place()} drops safely on a free slot.
+  \end{itemize}
+  \vspace{5pt}
+  \picard[positive]{Sim baseline}{\pos{100\%} lift/place at 0\,mm noise; drops to \con{29\%} at 20\,mm pose noise (no force sensing).}
+\end{columns}
+\end{frame}
+
+% ============================================================================
+% SLIDE 13 — Approach 2 (Sim · Plan + Flow): 1-Mode vs. 2-Mode Demos
+% ============================================================================
+\begin{frame}{Approach 2 (Sim $\cdot$ Plan + Flow): 1-Mode vs.\ 2-Mode Demos}\label{slide:il-demos}
+\small Flow Matching vs.\ plain MSE on 1-mode planner demos and 2-mode human-like demos.
+
+\vspace{3pt}
+\begin{columns}[T]
+\column{0.54\textwidth}
+  \centering
+  \includegraphics[width=\linewidth,height=0.52\textheight,keepaspectratio]{demos.pdf}\\[2pt]
+  \remark{3--5 ODE steps suffice (\stepsThree--\stepsFive\%); 2-mode 3-seed range: \humanFlowRange\% vs.\ \humanMseRange\%.}
+
+\column{0.43\textwidth}
+  \begin{center}
+  \footnotesize\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.02}
+  \begin{tabular}{@{}lcc@{}}
+  \toprule
+  \textbf{200 demos} & \textbf{Flow} & \textbf{MSE} \\
+  \midrule
+  Planner (1-mode) & \bcTwoHundred\% & \HL{\bcMse\%} \\
+  Human-like (2-mode) & \humanFlowMean\% & \humanMseMean\% \\
+  \bottomrule
+  \end{tabular}
+  \end{center}
+  \vspace{1pt}
+  \picard[negative]{Why MSE drops: mode averaging}{MSE averages $0^\circ$ and $90^\circ$ into \textbf{45$^\circ$}, hitting corners (\bcMse\%$\to$\humanMseMean\%). Fresh chunk noise can still switch Flow modes (\humanFlowMean\%).}
+
+  \vspace{3pt}
+  \picard[positive]{Why learn from human demos?}{No IK handles unknown shapes, soft objects, or clutter --- human demos are multi-modal, so VLAs use Flow Matching.}
+\end{columns}
+\end{frame}
+
+% ============================================================================
+% SLIDE 14 — Approach 2 (Sim · Sample Efficiency): Symmetry Beats Rescue
+% ============================================================================
+\begin{frame}{Approach 2 (Sim $\cdot$ Sample Efficiency): Symmetry Beats Rescue}\label{slide:il-rot}
+\small Rotating recorded scenes and actions about the base joint generates free, physically valid demonstrations.
+
+\vspace{3pt}
+\begin{columns}[T]
+\column{0.54\textwidth}
+  \centering
+  \includegraphics[width=\linewidth,height=0.58\textheight,keepaspectratio]{improve.pdf}
+
+\column{0.42\textwidth}
+  \bignum{negative}{\impRndFifty\%}\\
+  {\footnotesize 50 random demos as recorded}\\[6pt]
+  \bignum{emphasis}{\impRotFifty\%}\\
+  {\footnotesize the same 50 demos, rotated (\impRotFiftyRange\%)}\\[6pt]
+  \picard[emphasis]{Strength vs.\ weakness}{\pos{Strength:} 50 rotated demos reach \impRotFifty\% (vs.\ \impOwnFifty\% DAgger rescue).\\[2pt]\con{Weakness:} state-only; drops sharply under pose noise.}
+\end{columns}
+\end{frame}
+
+% ============================================================================
+% SLIDE 15 — Approach 4 & Head-to-Head (Sim): IK vs. IL vs. PPO Under Noise
+% ============================================================================
+\begin{frame}{Approach 4 \& Head-to-Head (Sim): IK vs.\ IL vs.\ PPO Under Noise}
+\small Same 25\,mm cube, same lift criterion ($\ge 6$\,cm, 200 trials/point): how each low-level controller handles pose noise.
+
+\vspace{3pt}
+\begin{columns}[T]
+\column{0.55\textwidth}
+  \centering
+  \includegraphics[width=\linewidth,height=0.58\textheight,keepaspectratio]{lowlevel_noise.pdf}
+
+\column{0.42\textwidth}
+  \begin{itemize}\setlength{\itemsep}{3pt}\footnotesize
+    \item At \textbf{0\,mm} noise: IK (\ikNoiseZero\%), PPO (\rlNoneNom\%), and IL (\ilNoiseZero\%) all succeed.
+    \item At \textbf{20\,mm} pose noise: IK drops to \con{\ikNoiseTwenty\%}, IL to \con{\ilNoiseTwenty\%}, while PPO+DR holds \HL{\rlDrNoiseTwenty\%} (vs.\ \rlNoneNoiseTwenty\% fixed).
+    \item Physics shifts (friction, mass, stiffness, bias): PPO stays $\ge$\textbf{\rlOtherMin\%}.
+  \end{itemize}
+  \vspace{3pt}
+  \picard[positive]{Strength vs.\ weakness}{\pos{Strength:} PPO+DR wins under heavy pose noise.\\[2pt]\con{Weakness:} lift-only; hard sim-to-real transfer.}
+\end{columns}
+\end{frame}
+
+% ============================================================================
+% SLIDE 16 — Real SO-101 · Approach 1: Sim-to-Real Reality & Results
+% ============================================================================
+\begin{frame}{Real SO-101 $\cdot$ Approach 1: Sim-to-Real Reality \& Results}
+\small Extending Approach 1 to physical hardware (STS3215 servos, USB wrist cam, wooden bars) --- zero retraining.
+
+\vspace{4pt}
+\begin{columns}[T]
+\column{0.39\textwidth}
+  \centering
+  \includegraphics[width=\linewidth,height=0.25\textheight,keepaspectratio]{real_wrist_fit.jpg}\\[1pt]
+  \remark{Real wrist 3D fit: \textbf{0.90--0.98 IoU} (4 bars)}\\[3pt]
+  \includegraphics[width=\linewidth,height=0.25\textheight,keepaspectratio]{real_stack3.jpg}\\[1pt]
+  \remark{Real 3-bar tower (\texttt{G$\to$Y$\to$S}) $\cdot$ \texttt{VIDEO\_LINK\_TO\_BE\_ADDED}}
+
+\column{0.58\textwidth}
+  \begin{center}
+  \footnotesize\renewcommand{\arraystretch}{1.0}
+  \begin{tabular}{@{}lc@{}}
+  \toprule
+  \textbf{Evaluation task (10 trials each)} & \textbf{Success} \\
+  \midrule
+  Pick and place one bar & \_\_\,/\,10 \\
+  Stack two bars & \_\_\,/\,10 \\
+  Stack three bars & \_\_\,/\,10 \\
+  Stack two bars, one moved mid-run & \_\_\,/\,10 \\
+  \bottomrule
+  \end{tabular}
+  \end{center}
+  \vspace{2pt}
+  \footnotesize\textbf{What broke when we left simulation:}
+  \begin{itemize}\setlength{\itemsep}{1.5pt}\footnotesize
+    \item \textbf{Board scale (17\,mm):} fixed level-2 errors (\textbf{1.61\,px}; \hyperlink{slide:backup-calib}{\beamerbutton{Backup 5}}).
+    \item \textbf{Warm LED:} washed out yellow ($S\!\approx\!60$); re-tuned HSV.
+    \item \textbf{Servo torque-off:} added \texttt{soft\_park} to \texttt{REST}; \texttt{wrist\_flex} $\le 89^\circ$.
+    \item \textbf{Blind free slots:} constrained CSP to $r\!\in\![18,24]$\,cm.
+    \item \textbf{Speed cost ($\approx$55\,s/move):} re-scanning 7 wrist views trades speed for robustness.
+  \end{itemize}
+\end{columns}
+\end{frame}
+
+% ============================================================================
+% SLIDE 17 — Real SO-101 · Approach 5: Agentic VLM (Opus 5.6 High)
+% ============================================================================
+\begin{frame}{Real SO-101 $\cdot$ Approach 5: Agentic VLM (Opus 5.6 High)}
+\small Exploratory extension: keep Approach 1's calibrated real-arm skills, replace the fixed planner with an agentic VLM.
+
+\vspace{6pt}
+\begin{center}
+\begin{tikzpicture}[>=Latex]
+  \node[cbox=agentic, text width=25mm] (v1) at (1.65,0.85) {\textbf{RGB + Goal}\\\scriptsize wrist view + text};
+  \node[cbox=agentic, text width=26mm] (v2) at (5.15,0.85) {\textbf{Opus 5.6 High}\\\scriptsize reasons \& writes code};
+  \node[cbox=emphasis, text width=26mm] (v3) at (8.65,0.85) {\textbf{Verified Skill API}\\\scriptsize \texttt{detect(), pick(), place()}};
+  \node[draw=ink!55, dashed, thick, rounded corners=3pt, minimum height=12.5mm,
+        text width=24mm, align=center, fill=softbg, font=\footnotesize, text=ink]
+        (v4) at (12.15,0.85) {\textbf{Real SO-101}\\\scriptsize calibrated 6-DoF IK};
+
+  \draw[arr, color=agentic] (v1.east) -- (v2.west);
+  \draw[arr, color=agentic] (v2.east) -- (v3.west);
+  \draw[arr, color=emphasis!90!black] (v3.east) -- (v4.west);
+  \draw[arr, color=ink!65] (v4.south) -- ++(0,-0.55) -|
+    node[pos=0.25, below=2pt, font=\scriptsize, text=ink!75] {new RGB + execution status} (v1.south);
+\end{tikzpicture}
+\end{center}
+
+\vspace{6pt}
+\begin{columns}[T]
+\column{0.48\textwidth}
+  \picard[emphasis]{Why only 1 \& 5 move to real hardware?}{Both reuse calibrated IK + verified \texttt{pick()}/\texttt{place()} with \textbf{0 demos}. Approaches \mbox{2--4} need real RGB/action datasets or sim-to-real transfer $\to$ studied in MuJoCo.}
+\column{0.48\textwidth}
+  \picard[agentic]{What Opus 5.6 High adds \& trades off}{\pos{Adds:} open-ended goals without editing STRIPS (sorting, patterns, verbal recovery).\\[2pt]\con{Trades off:} API latency, no optimality proof, still limited by IK \& vision.}
+\end{columns}
+\end{frame}
+
+% ============================================================================
+% SLIDE 14 — All Five Approaches: Measured Strengths & Weaknesses
+% ============================================================================
+\begin{frame}{All Five Approaches: Measured Strengths \& Weaknesses}
+\small No single method wins everywhere --- each trades data, accuracy, noise tolerance, and real-world readiness.
+
+\vspace{5pt}
+\begin{center}
+\footnotesize\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{0.20\linewidth}>{\raggedright\arraybackslash}p{0.25\linewidth}>{\raggedright\arraybackslash}p{0.25\linewidth}@{}}
 \toprule
-needs & on(b,x), clear(b), clear(y), level(b,i), level(y,h), succ(h,j), at(b,s), at(y,t), \alert{reach(t,j)} \\ \midrule
-adds & on(b,y), clear(x), level(b,j), at(b,t) \\ \midrule
-deletes & on(b,x), clear(y), level(b,i), at(b,s) \\
+\textbf{Approach} & \textbf{Where / Score} & \textbf{\pos{Strength}} & \textbf{\con{Weakness}} \\
+\midrule
+\textbf{1. Classical} (\texttt{TAMP+IK}) & Real \& sim \newline \remark{50/50, 49/50 bars} & 0 data, provably optimal, runs real arm & slow ($\approx$55\,s/move), 29\% @ 20\,mm, fixed HSV \\
+\textbf{2. Plan + Flow} (\texttt{IL}) & Sim \newline \remark{91\% rot, 66\% 2-mode} & smooth chunks from 50 rotated demos & state-only, 16\% @ 20\,mm, chunk mode-switch \\
+\textbf{3. Fine-tune VLA} (\texttt{SmolVLA}) & Sim \newline \remark{50 agent RGB} & end-to-end pixels + text, no HSV/IK & needs GPU \& RGB demos, visual sim-to-real gap \\
+\textbf{4. Trial RL} (\texttt{PPO+DR}) & Sim \newline \remark{80\% @ 20\,mm, $\ge$91\% phys.} & 0 demos, best under heavy pose noise & lift-only, reward design, sim-to-real gap \\
+\textbf{5. Agentic VLM} (\texttt{Opus 5.6}) & Real \& sim \newline \remark{exploratory, 0-shot} & open goals, writes \texttt{pick()}/\texttt{place()} code & API latency, relies on IK, no optimality proof \\
 \bottomrule
 \end{tabular}
-\column{0.45\textwidth}
-\textbf{Physics becomes logic}
-\begin{itemize}
-\item No fourth level: succ(3,4) does not exist
-\item Arm cannot reach level 3 over slot $t$: reach(t,3) is missing, so the planner \alert{moves the base first}
-\item Cost: 1 per move, plus a little for turning the arm
-\end{itemize}
-\end{columns}
+\end{center}
+
+\vspace{4pt}
+\remark{\textbf{Bottom line:} use 1 or 5 on the real arm today; use IL/VLA + RL for general, noise-tolerant low-level skills.}
 \end{frame}
 
-\begin{frame}{Fitting a cube outline gives position, angle and height}
-\begin{columns}[c]
-\column{0.52\textwidth}\centering\includegraphics[height=0.74\textheight,trim=970 0 0 0,clip]{scene.png}
-\column{0.44\textwidth}
-Colour finds a blob. A projected cube is moved until it overlaps the blob best.\\[2mm]
-\bignum{cblue}{\percMm\,mm}\\ median position error\\[2mm]
-\bignum{cblue}{\percN/\percN}\\ heights correct, from apparent size\\[2mm]
-\remark{Simulated camera with exact calibration; a real one will be worse.}
-\end{columns}
-\end{frame}
+% ============================================================================
+% SLIDE 15 — Limitations & Next Step
+% ============================================================================
+\begin{frame}{What is missing --- and what comes next}
+\small An honest look at the current limits, and the concrete steps ahead.
 
-\begin{frame}{Free slots are a CSP, and the order of variables decides}
-\begin{columns}[c]
-\column{0.55\textwidth}\includegraphics[width=\linewidth]{csp.pdf}
-\column{0.41\textwidth}
-\textbf{Variables:} slots to place\\
-\textbf{Domain:} points the arm can reach\\
-\textbf{Constraint:} slots far enough apart for the open gripper\\[3mm]
-Nine slots, 20 hard problems:
-\begin{itemize}
-\item plain backtracking solves \cspPlainNine
-\item MRV solves all \cspMrvNine, with \cspMrvMed{} assignments
-\item MRV + forward checking also solves all, with \alert{\cspBothMed}
-\end{itemize}
-\end{columns}
-\end{frame}
-
-\begin{frame}{Our heuristic counts cubes that must move, some of them twice}
-\begin{columns}[c]
-\column{0.42\textwidth}
-\centering
-\begin{tikzpicture}
-\draw[very thick,black!40] (-0.3,0)--(2.2,0); \blk{corange}{0.4}{0}{A}\blk{cblue}{0.4}{0.76}{B}
-\node[font=\small] at (0.95,-0.4) {now};
-\draw[->,very thick] (2.5,0.7)--(3.2,0.7);
-\draw[very thick,black!40] (3.5,0)--(6.0,0); \blk{caqua}{4.3}{0}{C}\blk{corange}{4.3}{0.76}{A}\blk{cblue}{4.3}{1.52}{B}
-\node[font=\small] at (4.75,-0.4) {goal};
-\end{tikzpicture}\\[3mm]
-\small $A$ must move. $B$ already stands on $A$,\\ but has to get off and back on.\\[1mm] \textbf{goal count says 1, towers says 3}
-\column{0.54\textwidth}
-\[ h(s)=\sum_{b\ \text{must move}}\bigl(1+[\,\text{twice}(b)\,]\bigr) \]
-{\small twice($b$): the goal support of $b$ must move too and is now below $b$.}\\[2mm]
-\textbf{Never overestimates:} one action moves one cube and costs at least 1. If $b$ sits above a cube $y$ that must move, and $b$ must end on $y$, then $b$ leaves before $y$ moves and returns after. That is two moves.\\[2mm]
-\remark{Also tested against exact costs on random problems.}
-\end{columns}
-\end{frame}
-
-\begin{frame}{With it, A* expands \speedup{} times fewer states than uniform-cost search}
-\begin{columns}[c]
-\column{0.52\textwidth}\includegraphics[width=\linewidth]{search.pdf}
-\column{0.45\textwidth}\small
-Five cubes, five slots, 20 problems:\\[1mm]
-\begin{tabular}{@{}lr@{}}
-\toprule & states \\ \midrule
-Uniform cost & \ucsFive \\ A*, goal count & \goalFive \\ \textbf{A*, towers} & \textbf{\towFive} \\ \bottomrule
-\end{tabular}\\[3mm]
-\begin{itemize}
-\item Greedy search is faster still, but its plans cost \greedyRatio\,\% more and only \greedyOpt{} of 20 are optimal
-\item $h_{\max}$ needs \hmaxMs\,s for 4 cubes; towers needs \towMsFour\,ms
-\end{itemize}
-\end{columns}
-\end{frame}
-
-\begin{frame}{Looking after every move is what makes it robust}
-\begin{columns}[c]
-\column{0.56\textwidth}\includegraphics[width=\linewidth]{agent.pdf}
-\column{0.40\textwidth}
-Same 50 tasks, same planner. After the first move, a random cube is taken to another place.\\[4mm]
-\bignum{corange}{\agentDistOpen/50}\\ follows its plan blindly\\[3mm]
-\bignum{cblue}{\agentDistClosed/50}\\ looks and plans again\\[3mm]
-\remark{95\% intervals: \agentDistOpenCI{} and \agentDistClosedCI.}
-\end{columns}
-\end{frame}
-
-\begin{frame}{Demo: the green cube is taken away after move 2}
-\centering
-\includegraphics[width=0.425\linewidth]{demo1.png}\hspace{2mm}\includegraphics[width=0.425\linewidth]{demo2.png}\\[1.5mm]
-\includegraphics[width=0.425\linewidth]{demo3.png}\hspace{2mm}\includegraphics[width=0.425\linewidth]{demo4.png}
-
-\vspace{1mm}\remark{Video: github.com/thanhlamauto/blockmind-so101}
-\end{frame}
-
-\begin{frame}{New object, same planner: wooden bars}
-\centering
-\includegraphics[width=\linewidth]{bars.png}\\[3mm]
+\vspace{8pt}
 \begin{columns}[T]
-\column{0.5\textwidth}\small
-\textbf{Changed:} block size, pose fit over half a turn, seven views with an open gripper.\\[1mm]
-\textbf{Unchanged:} STRIPS model, heuristic, A*, CSP.
-\column{0.42\textwidth}\small
-Someone moves a bar, 50 tasks:\\[1mm]
-follows its plan blindly: \textbf{\barDistOpen}\\
-looks and plans again: \alert{\textbf{\barDistClosed}}
+\column{0.47\textwidth}
+  \picard[negative]{Current limits}{%
+    \begin{itemize}\setlength{\itemsep}{4pt}\footnotesize
+      \item Real-robot counts pending full 10-trial recording; one object family.
+      \item Known block size and colour; starting stacks named by the user.
+      \item Learned policies read poses, not images yet.
+      \item 3 seeds for data strategies; 1 seed for auxiliary curves.
+    \end{itemize}
+  }
+
+\column{0.49\textwidth}
+  \picard[emphasis]{Next: 2$\times$2 Jenga + SmolVLA}{%
+    \begin{itemize}\setlength{\itemsep}{4pt}\footnotesize
+      \item \textbf{Cross-stacked 2$\times$2 Jenga ($0^\circ/90^\circ$):} multi-support DAG, 20\,mm jaw gap; bounded IK reaches \textbf{4 layers at 0.11\,mm error} (\hyperlink{slide:backup-jenga}{\beamerbutton{Backup 7}}).
+      \item \textbf{SmolVLA fine-tuning:} image demonstrations to compare a vision-language-action model directly against our planner.
+    \end{itemize}
+  }
 \end{columns}
 \end{frame}
 
-\begin{frame}{The planner needs no data, and it can teach}
-\begin{columns}[c]
-\column{0.54\textwidth}\includegraphics[width=\linewidth]{demos.pdf}
-\column{0.42\textwidth}\small
-\textbf{Task:} pick one cube, place it on a target. The planner records the demonstrations.\\[2mm]
-\begin{itemize}
-\item Flow matching stays near 80\,\%, also with 200 demonstrations
-\item Plain regression reaches \alert{\bcMse\,\%}
-\end{itemize}
-\vspace{1mm}
-Our teacher always acts the same way. Flow matching is made for data with several different solutions, so its random start only adds error here.
+% ============================================================================
+% SLIDE 16 — What we learned
+% ============================================================================
+\begin{frame}{What we learned}
+\small Classical AI runs the real arm --- and gives us the data to study learning.
+
+\vspace{6pt}
+\begin{columns}[T]
+\column{0.62\textwidth}
+  \begin{enumerate}\setlength{\itemsep}{6pt}\small
+    \item \textbf{A simple stack works end-to-end:} \pos{HSV/3D-IoU + CSP + STRIPS + A*} runs zero-shot on cubes, wooden bars, and the physical SO-101.
+    \item \textbf{Structure beats brute force:} \pos{$h_{\text{towers}}$} cuts A* states \pos{\speedup$\times$} vs.\ UCS; MRV+FC drops CSP to \pos{\cspBothMed}; \HL{rotation} lifts 50 demos to \HL{\impRotFifty\%}.
+    \item \textbf{Feedback matters most:} re-sensing every step moves interference success from \con{\agentDistOpen/50$\to$\agentDistClosed/50} (cubes) and \con{\barDistOpen/50$\to$\barDistClosed/50} (bars).
+    \item \textbf{Reality catches what sim hides:} 1\,mm print scale, lighting, servo sag, and blind camera zones shaped the final robot.
+  \end{enumerate}
+
+\column{0.34\textwidth}
+  \vspace{2pt}
+  \centering
+  \bignum{positive}{\speedup$\times$}\\
+  {\footnotesize fewer A* states vs.\ UCS}\\[6pt]
+  \bignum{emphasis}{\agentDistClosed/50}\\
+  {\footnotesize closed-loop under interference}\\[6pt]
+  \bignum{positive}{\impRotFifty\%}\\
+  {\footnotesize BC from 50 rotated demos}
 \end{columns}
 \end{frame}
 
-\begin{frame}{50 demonstrations are enough if each one is rotated}
-\begin{columns}[c]
-\column{0.54\textwidth}\includegraphics[width=\linewidth]{improve.pdf}
-\column{0.42\textwidth}\small
-Turning the whole scene about the base joint gives a new valid demonstration for free.\\[2mm]
-\bignum{corange}{\impRndFifty\,\%}\\ 50 demonstrations as recorded\\[2mm]
-\bignum{caqua}{\impRotFifty\,\%}\\ the same 50, rotated\\[3mm]
-\textbf{Not what we expected:} demonstrations that rescue the policy's own failures teach less than new scenes.
+% ============================================================================
+% SLIDE 17 — References
+% ============================================================================
+\begin{frame}{References}
+\vspace{4pt}
+\small
+\begin{thebibliography}{9}
+  \bibitem{rn2020} S.~Russell and P.~Norvig. \emph{Artificial Intelligence: A Modern Approach}, 4th ed. Pearson, 2020.
+  \bibitem{mujoco} E.~Todorov, T.~Erez, and Y.~Tassa. MuJoCo: A physics engine for model-based control. \emph{IEEE/RSJ IROS}, 2012.
+  \bibitem{lerobot} R.~Cadene et al. LeRobot: State-of-the-art Machine Learning for Real-World Robotics. \url{https://github.com/huggingface/lerobot}, 2024.
+  \bibitem{flow} Y.~Lipman, R.~T.~Q.~Chen, H.~Ben-Hamu, M.~Nickel, and M.~Le. Flow Matching for Generative Modeling. \emph{ICLR}, 2023.
+  \bibitem{diffpol} C.~Chi et al. Diffusion Policy: Visuomotor Policy Learning via Action Diffusion. \emph{RSS}, 2023.
+  \bibitem{ppo} J.~Schulman, F.~Wolski, P.~Dhariwal, A.~Radford, and O.~Klimov. Proximal Policy Optimization Algorithms. \emph{arXiv:1707.06347}, 2017.
+  \bibitem{pi} Physical Intelligence. $\pi_0$ \& $\pi_1$: Vision-Language-Action Foundation Models. \url{https://www.physicalintelligence.company}, 2024--2026.
+\end{thebibliography}
+\end{frame}
+
+% ============================================================================
+% SLIDE 18 — Thank You
+% ============================================================================
+{\setbeamercolor{background canvas}{bg=ink}
+\begin{frame}[plain]
+  \color{white}\centering
+  \vspace*{20mm}
+  {\Huge\bfseries Thank You --- Questions?}\\[18pt]
+  {\normalsize Code, simulator \& logs: \url{https://github.com/thanhlamauto/blockmind-so101}}\\[5pt]
+  {\normalsize Physical robot demo video: \texttt{VIDEO\_LINK\_TO\_BE\_ADDED}}\\[18pt]
+  \hyperlink{slide:backup-strips}{\beamerbutton{Backup 1: STRIPS}} \quad
+  \hyperlink{slide:backup-proof}{\beamerbutton{Backup 3: Proof}} \quad
+  \hyperlink{slide:backup-calib}{\beamerbutton{Backup 5: Calibration}} \quad
+  \hyperlink{slide:backup-jenga}{\beamerbutton{Backup 7: Jenga IK}}
+\end{frame}
+}
+
+% ============================================================================
+% APPENDIX — BACKUP SLIDES
+% ============================================================================
+\appendix
+
+{\setbeamercolor{background canvas}{bg=ink}
+\begin{frame}[plain]
+  \color{white}\centering
+  \vspace*{30mm}
+  {\Huge\bfseries Backup Slides}
+\end{frame}
+}
+
+% ----------------------------------------------------------------------------
+% BACKUP 1 — STRIPS + Reachability
+% ----------------------------------------------------------------------------
+\begin{frame}{Backup 1: STRIPS Facts Encode Physical Reach}\label{slide:backup-strips}
+\small To avoid plans that logic allows but hardware cannot execute, reachability becomes a precondition predicate.
+
+\vspace{4pt}
+\begin{columns}[T]
+\column{0.53\textwidth}
+  \small\textbf{Action schema:} \texttt{move(b, x, y)} --- move $b$ from $x$ to $y$
+  \vspace{2pt}
+  \begin{center}
+  \footnotesize
+  \begin{tabular}{@{}lp{0.73\linewidth}@{}}
+  \toprule
+  \textbf{Part} & \textbf{STRIPS Literals} \\
+  \midrule
+  \textbf{Pre} & $\mathrm{on}(b,x)$, $\mathrm{clear}(b)$, $\mathrm{clear}(y)$, $\mathrm{level}(b,i)$, $\mathrm{level}(y,h)$, $\mathrm{succ}(h,j)$, $\mathrm{at}(b,s)$, $\mathrm{at}(y,t)$, \pos{reach($t,j$)} \\
+  \midrule
+  \textbf{Add} & $\mathrm{on}(b,y)$, $\mathrm{clear}(x)$, $\mathrm{level}(b,j)$, $\mathrm{at}(b,t)$ \\
+  \midrule
+  \textbf{Del} & $\mathrm{on}(b,x)$, $\mathrm{clear}(y)$, $\mathrm{level}(b,i)$, $\mathrm{at}(b,s)$ \\
+  \bottomrule
+  \end{tabular}
+  \end{center}
+
+\column{0.43\textwidth}
+  \small\textbf{Why each physical fact matters:}
+  \begin{itemize}\setlength{\itemsep}{2.5pt}\footnotesize
+    \item Height cap: \texttt{succ(3,4)} is omitted (max 3 layers).
+    \item Turn-aware cost: $c = 1 + \alpha|\Delta\mathrm{pan}| \ge 1$.
+    \item \pos{reach($t,3$)} missing at table edges $\Rightarrow$ planner moves the base first.
+  \end{itemize}
+  \vspace{3pt}
+  \picard[negative]{What failed first}{Without \texttt{reach(t,j)}, \textasciitilde10\% of early tasks looped on unreachable level-3 goals. Adding one predicate removed them.}
 \end{columns}
 \end{frame}
 
-\begin{frame}{Reinforcement learning: perception matters more than physics}
-\begin{columns}[c]
-\column{0.54\textwidth}\includegraphics[width=\linewidth]{rl.pdf}
-\column{0.42\textwidth}\small
-PPO learns to lift without demonstrations: \alert{\rlNoneNom\,\%} in the training physics.\\[2mm]
-\begin{itemize}
-\item Changed friction, mass, stiffness or joint zeros: still at least \rlOtherMin\,\%
-\item 20\,mm error in the cube position: \rlNoneNoiseTwenty\,\%, or \rlDrNoiseTwenty\,\% after randomised training
-\end{itemize}
-\vspace{1mm}
-A first test said 0\,\% on harder physics. That was a bug in our simulator code, not a result.
+% ----------------------------------------------------------------------------
+% BACKUP 2 — Admissible Tower Heuristic Definition
+% ----------------------------------------------------------------------------
+\begin{frame}{Backup 2: Admissible Tower Heuristic ($h_{\text{towers}}$)}\label{slide:heuristic}
+Standard \emph{goal count} misses blocks sitting in the right place on top of the wrong foundation.
+
+\vspace{6pt}
+\begin{columns}[T]
+\column{0.46\textwidth}
+  \centering
+  \begin{tikzpicture}[scale=0.95]
+    \draw[very thick, ink!40] (-0.25,0) -- (2.05,0);
+    \blk{negative}{0.55}{0}{A}
+    \blk{positive}{0.55}{0.72}{B}
+    \node[font=\small\bfseries] at (0.90,-0.42) {Current $s$};
+
+    \draw[-{Latex[length=2.4mm]}, very thick, ink!70] (2.25,0.75) -- (3.05,0.75);
+
+    \draw[very thick, ink!40] (3.25,0) -- (5.55,0);
+    \blk{emphasis}{4.05}{0}{C}
+    \blk{negative}{4.05}{0.72}{A}
+    \blk{positive}{4.05}{1.44}{B}
+    \node[font=\small\bfseries] at (4.40,-0.42) {Goal $g$};
+  \end{tikzpicture}
+
+  \vspace{6pt}
+  \small
+  $B$ is already on $A$, yet $A$ must move onto $C$ first.\\[3pt]
+  Goal count says \con{1}; \quad $h_{\text{towers}}$ says \pos{3}.
+
+\column{0.50\textwidth}
+  \picard[positive]{Tower heuristic}{\centering$\displaystyle h_{\text{towers}}(s) = \sum_{b\ \text{must move}} \bigl(1 + [\,\mathrm{twice}(b)\,]\bigr)$}
+  \vspace{3pt}
+  \small
+  \textbf{When $\mathrm{twice}(b) = 1$:} block $b$'s goal support $y$ must move too and currently lies \emph{below} $b$.
+
+  \vspace{5pt}
+  \textbf{Admissibility intuition:}
+  \begin{itemize}\setlength{\itemsep}{3pt}
+    \item Every move shifts one block and costs $\ge 1$.
+    \item $b$ must leave \emph{before} $y$ moves and return \emph{after} $\Rightarrow$ at least 2 moves for $b$.
+  \end{itemize}
+  \vspace{3pt}
+  \remark{Full proof sketch: \hyperlink{slide:backup-proof}{\beamerbutton{Backup 3}}.}
 \end{columns}
 \end{frame}
 
-\begin{frame}{Real robot: the same agent on a physical SO-101}
-\begin{columns}[c]
-\column{0.42\textwidth}\includegraphics[width=\linewidth]{real_setup.jpg}\\[1mm]
-\remark{Video: \url{https://drive.google.com/VIDEO_LINK_TO_BE_ADDED}}
-\column{0.54\textwidth}\small
-Wooden bars 75$\times$25$\times$14.8\,mm, wrist camera, 10 trials per task.\\[2mm]
-\begin{tabular}{@{}lc@{}}
-\toprule
-Task & Success \\
-\midrule
-Pick and place one bar & \_\_\,/\,10 \\
-Stack two bars & \_\_\,/\,10 \\
-Stack three bars & \_\_\,/\,10 \\
-Stack two, one bar moved & \_\_\,/\,10 \\
-\bottomrule
-\end{tabular}\\[2mm]
-\remark{Before the trials: colours tuned from one picture, joint offsets from touched points.}
+% ----------------------------------------------------------------------------
+% BACKUP 3 — Admissibility Proof Sketch
+% ----------------------------------------------------------------------------
+\begin{frame}{Backup 3: Admissibility Proof Sketch for $h_{\text{towers}}$}\label{slide:backup-proof}
+\small Supporting proof for Backup~\ref{slide:heuristic}. We prove $h_{\text{towers}}(s) \le h^*(s)$ for every reachable state $s$.
+
+\vspace{1pt}
+\begin{theorem}
+\small For any state $s$ and goal $g$ where each move shifts one block at cost $c(a) = 1 + \alpha|\Delta\mathrm{pan}| \ge 1$,
+\[
+  h_{\text{towers}}(s) = \sum_{b \in M(s)} \bigl(1 + [\,\mathrm{twice}(b)\,]\bigr) \le h^*(s).
+\]
+\end{theorem}
+
+\vspace{-3pt}
+\begin{proof}[Proof sketch]
+\footnotesize
+\begin{enumerate}\setlength{\itemsep}{1pt}
+  \item Let $M(s)$ be the blocks not on their final goal support (or sitting above one). Each $b \in M(s)$ must move \textbf{at least once} in any valid plan $\pi$.
+  \item If $\mathrm{twice}(b) = 1$, its goal support $y \in M(s)$ lies strictly below $b$. Since only clear blocks move, $\pi$ must first move $b$ off $y$, move $y$, and later place $b$ back onto $y$ ($\ge 2$ distinct moves for $b$).
+  \item Moves are uniquely indexed by the block moved, so bounds sum without double-counting: $|\pi| \ge \sum_{b \in M(s)}(1 + [\mathrm{twice}(b)])$. Since $c(a) \ge 1$, $\mathrm{cost}(\pi) \ge |\pi| \ge h_{\text{towers}}(s)$.
+\end{enumerate}
+\end{proof}
+\remark{Verified numerically against exact UCS costs across all random test problems.} \hfill \hyperlink{slide:heuristic}{\beamerbutton{Back}}
+\end{frame}
+
+% ----------------------------------------------------------------------------
+% BACKUP 4 — Closed-Loop 4-Step Recovery Sequence
+% ----------------------------------------------------------------------------
+\begin{frame}{Backup 4: Closed-Loop Recovery Walkthrough (Simulation)}\label{slide:backup-walk}
+\small After move 2, the green cube is moved away; re-sensing updates belief and triggers a fresh optimal A* plan.
+
+\vspace{3pt}
+\begin{center}
+\begin{tabular}{@{}cc@{}}
+  \includegraphics[height=0.29\textheight]{demo1.png} &
+  \includegraphics[height=0.29\textheight]{demo2.png} \\[-1pt]
+  {\footnotesize \textbf{(1)} Initial A* plan \& first moves} &
+  {\footnotesize \textbf{(2)} Interference: green cube displaced} \\[3pt]
+  \includegraphics[height=0.29\textheight]{demo3.png} &
+  \includegraphics[height=0.29\textheight]{demo4.png} \\[-1pt]
+  {\footnotesize \textbf{(3)} Wrist scan updates belief \& replans} &
+  {\footnotesize \textbf{(4)} Rebuilds target tower successfully} \\
+\end{tabular}
+\end{center}
+\end{frame}
+
+% ----------------------------------------------------------------------------
+% BACKUP 5 — Calibration & Ruler Verification
+% ----------------------------------------------------------------------------
+\begin{frame}{Backup 5: Real-Robot Hand--Eye Calibration \& Check}\label{slide:backup-calib}
+\small Solving camera intrinsics, mount pose, and joint zero errors jointly from 20 printed chessboard views (17\,mm squares).
+
+\vspace{4pt}
+\begin{columns}[T]
+\column{0.41\textwidth}
+  \centering
+  \includegraphics[width=\linewidth,height=0.56\textheight,keepaspectratio]{real_step4_hover.jpg}\\[2pt]
+  \remark{Step 4 hover test at $(x,y,z)=(20,0,5)$\,cm}
+
+\column{0.55\textwidth}
+  \begin{center}
+  \footnotesize
+  \begin{tabular}{@{}lr@{}}
+  \toprule
+  \textbf{Parameter} & \textbf{Solved Value} \\
+  \midrule
+  Reprojection RMS (20 views) & \textbf{1.61\,px} \\
+  Focal length $f$ & 485.2\,px \\
+  Principal point $(c_x, c_y)$ & (325.0, 253.0)\,px \\
+  Camera mount offset on gripper & $(-9.1,\;65.5,\;-0.1)$\,mm \\
+  Joint zero offsets (lift/elbow/wflex) & $(-0.3^\circ,\;-5.3^\circ,\;-16.6^\circ)$ \\
+  \midrule
+  Step 4 predicted fingertip $z$ & 39.9\,mm \\
+  Step 4 measured with ruler & \pos{40\,mm} ($y=0$) \\
+  \bottomrule
+  \end{tabular}
+  \end{center}
+  \vspace{2pt}
+  \remark{Initialised with OpenCV \texttt{calibrateCamera} + Tsai hand--eye; solved offline after correcting board chirality and 17\,mm print scale.}
 \end{columns}
 \end{frame}
 
-\begin{frame}{What the results do not show yet}
-\begin{itemize}
-\item \textbf{Few real-robot trials:} 10 per task, one object type.
-\item \textbf{Blocks of known size and colour only.} Towers that exist at the start are named by the user.
-\item \textbf{The learned policies see poses, not pictures.} They are extensions, not part of the stacking agent.
-\item \textbf{Few training runs:} three for the comparison of strategies, one for the other learning results.
-\end{itemize}
-\vspace{3mm}
-\textbf{Next:} more real-robot trials and objects, and demonstrations with camera pictures to fine-tune a VLA policy (SmolVLA) and compare it with the planner.
+% ----------------------------------------------------------------------------
+% BACKUP 6 — Flow Matching ODE Steps & Strategy Table
+% ----------------------------------------------------------------------------
+\begin{frame}{Backup 6: Flow Matching NFE \& Data Strategy Details}\label{slide:backup-bc}
+Complete success rates (\%) matching Figures on Slides~\ref{slide:il-demos}--\ref{slide:il-rot} (from \texttt{report/results.tex}).
+
+\vspace{6pt}
+\begin{columns}[T]
+\column{0.42\textwidth}
+  \begin{center}
+  \small
+  \begin{tabular}{@{}cr@{}}
+  \toprule
+  \textbf{ODE Steps (NFE)} & \textbf{Success (\%)} \\
+  \midrule
+  1 & \stepsOne\% \\
+  2 & \stepsTwo\% \\
+  \textbf{3} & \pos{\stepsThree\%} \\
+  \textbf{5} & \pos{\stepsFive\%} \\
+  10 & \stepsTen\% \\
+  20 & \stepsTwenty\% \\
+  \bottomrule
+  \end{tabular}
+  \end{center}
+  \vspace{3pt}
+  \remark{2-step reuse vs.\ linear: \reuseTwo\% vs.\ \linearTwo\%; 5-step: \reuseFive\% vs.\ \linearFive\%.}
+
+\column{0.54\textwidth}
+  \begin{center}
+  \small
+  \begin{tabular}{@{}lcccc@{}}
+  \toprule
+  \textbf{Strategy (3 seeds)} & \textbf{25} & \textbf{50} & \textbf{75} & \textbf{100} \\
+  \midrule
+  Own failures (DAgger) & \impOwnTwentyFive\% & \impOwnFifty\% & \impOwnSeventyFive\% & \impOwnHundred\% \\
+  Random scenes & \impRndTwentyFive\% & \impRndFifty\% & \impRndSeventyFive\% & \impRndHundred\% \\
+  \rowcolor{emphasis!12}\textbf{Rotated scenes} & \textbf{\impRotTwentyFive\%} & \textbf{\impRotFifty\%} & \textbf{\impRotSeventyFive\%} & \textbf{\impRotHundred\%} \\
+  \bottomrule
+  \end{tabular}
+  \end{center}
+  \vspace{3pt}
+  \remark{Pure MSE baseline on 200 single-mode demos: \textbf{\bcMse\%}.}
+\end{columns}
 \end{frame}
 
-\begin{frame}{Summary}
-\begin{itemize}
-\item Textbook methods are enough to run a robot task: \alert{STRIPS + CSP + A*}
-\item A heuristic that understands towers makes A* \alert{\speedup{} times} cheaper and keeps it optimal
-\item Looking after every move raises success under interference from \agentDistOpen{} to \alert{\agentDistClosed{} of 50}
-\item The planner needs no data and teaches a policy that reaches \alert{\impRotFifty\,\%} from 50 demonstrations
-\item The same agent runs on a physical SO-101 (results and video on the real-robot slide)
-\end{itemize}
-\vspace{6mm}
-\centering\Large Thank you. Questions?
+% ----------------------------------------------------------------------------
+% BACKUP 7 — Cross-Stacked 2x2 Jenga Feasibility
+% ----------------------------------------------------------------------------
+\begin{frame}{Backup 7: Cross-Stacked 2$\times$2 Jenga Feasibility (Real SO-101)}\label{slide:backup-jenga}
+Bounded IK computed directly from the calibrated \texttt{robot.json} limits ($\text{wrist\_flex} \le 89^\circ$) at $(x,y)=(20,0)$\,cm.
+
+\vspace{6pt}
+\begin{columns}[T]
+\column{0.52\textwidth}
+  \begin{center}
+  \small
+  \begin{tabular}{@{}crrc@{}}
+  \toprule
+  \textbf{Layer} & \textbf{Top $z$ (mm)} & \textbf{Pos.\ err (mm)} & \textbf{Yaw / Tilt} \\
+  \midrule
+  1 & 14.8 & 0.00 & $0^\circ$ / $0.0^\circ$ \\
+  2 & 29.6 & 0.00 & $90^\circ$ / $0.0^\circ$ \\
+  3 & 44.4 & 0.01 & $0^\circ$ / $0.6^\circ$ \\
+  \rowcolor{positive!12}\textbf{4} & \textbf{59.2} & \textbf{0.11} & $90^\circ$ / $7.3^\circ$ \\
+  5 & 74.0 & 0.23 & $0^\circ$ / $14.5^\circ$ \\
+  \bottomrule
+  \end{tabular}
+  \end{center}
+  \vspace{3pt}
+  \remark{Bar spacing: 45\,mm centre-to-centre (20\,mm gap for open gripper fingers).}
+
+\column{0.44\textwidth}
+  \centering
+  \begin{tikzpicture}[scale=0.85]
+    % Multi-support DAG for 2x2 cross stack
+    \node[sbox=negative, text width=16mm, minimum height=7mm] (L1a) at (0,0) {L1-A ($0^\circ$)};
+    \node[sbox=negative, text width=16mm, minimum height=7mm] (L1b) at (2.4,0) {L1-B ($0^\circ$)};
+    \node[sbox=positive, text width=16mm, minimum height=7mm] (L2a) at (0,1.4) {L2-A ($90^\circ$)};
+    \node[sbox=positive, text width=16mm, minimum height=7mm] (L2b) at (2.4,1.4) {L2-B ($90^\circ$)};
+    \node[sbox=emphasis, text width=16mm, minimum height=7mm] (L3a) at (0,2.8) {L3-A ($0^\circ$)};
+    \node[sbox=emphasis, text width=16mm, minimum height=7mm] (L3b) at (2.4,2.8) {L3-B ($0^\circ$)};
+    \foreach \a in {L1a,L1b} \foreach \b in {L2a,L2b} \draw[arr] (\a) -- (\b);
+    \foreach \a in {L2a,L2b} \foreach \b in {L3a,L3b} \draw[arr] (\a) -- (\b);
+  \end{tikzpicture}\\[3pt]
+  \remark{Multi-support precedence DAG: each upper bar requires \emph{both} lower bars.}
+\end{columns}
 \end{frame}
+
 \end{document}

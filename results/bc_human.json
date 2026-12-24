@@ -1,0 +1,96 @@
+{
+ "meta": {
+  "demos": 200,
+  "attempts": 200,
+  "demo_success_rate": 1.0,
+  "bimodal_grasp_frac": 1.0,
+  "curved_arc_frac": 0.08,
+  "avg_steps": 104.9
+ },
+ "runs": [
+  {
+   "kind": "flow",
+   "demos": 200,
+   "rotate": true,
+   "seed": 0,
+   "success": 131,
+   "trials": 200,
+   "ci95": [
+    0.5868,
+    0.7174
+   ],
+   "nfe": 10,
+   "ms_per_chunk": 1.56
+  },
+  {
+   "kind": "mse",
+   "demos": 200,
+   "rotate": true,
+   "seed": 0,
+   "success": 134,
+   "trials": 200,
+   "ci95": [
+    0.6022,
+    0.7314
+   ],
+   "nfe": 1,
+   "ms_per_chunk": 0.23
+  },
+  {
+   "kind": "flow",
+   "demos": 200,
+   "rotate": true,
+   "seed": 1,
+   "success": 139,
+   "trials": 200,
+   "ci95": [
+    0.628,
+    0.7546
+   ],
+   "nfe": 10,
+   "ms_per_chunk": 1.52
+  },
+  {
+   "kind": "mse",
+   "demos": 200,
+   "rotate": true,
+   "seed": 1,
+   "success": 142,
+   "trials": 200,
+   "ci95": [
+    0.6436,
+    0.7685
+   ],
+   "nfe": 1,
+   "ms_per_chunk": 0.28
+  },
+  {
+   "kind": "flow",
+   "demos": 200,
+   "rotate": true,
+   "seed": 2,
+   "success": 123,
+   "trials": 200,
+   "ci95": [
+    0.546,
+    0.6797
+   ],
+   "nfe": 10,
+   "ms_per_chunk": 1.3
+  },
+  {
+   "kind": "mse",
+   "demos": 200,
+   "rotate": true,
+   "seed": 2,
+   "success": 140,
+   "trials": 200,
+   "ci95": [
+    0.6332,
+    0.7593
+   ],
+   "nfe": 1,
+   "ms_per_chunk": 0.2
+  }
+ ]
+}

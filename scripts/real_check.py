@@ -88,8 +88,9 @@ def main():
             from so101_blocks.perception import cube_corners, detect
             Path("results/look").mkdir(parents=True, exist_ok=True)
             sk.move(sk._tucked(r.joints()[0], GRIP_CLOSED))
+            look = np.asarray(getattr(r, "c", {}).get("look", LOOK), float)
             for i, pan in enumerate(LOOK_PANS):
-                q = LOOK.copy(); q[0] = pan
+                q = look.copy(); q[0] = pan
                 sk.move(q, settle=25)
                 img, cam = r.capture("wrist")
                 cv2.imwrite(f"results/look/raw{i}.png", cv2.cvtColor(img, cv2.COLOR_RGB2BGR))

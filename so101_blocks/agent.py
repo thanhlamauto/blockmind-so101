@@ -60,8 +60,9 @@ class Agent:
             img, cam = self.r.capture("overhead")
             return detect(img, self.r.blocks, cam)
         views = []
+        look = np.asarray(getattr(self.r, "c", {}).get("look", LOOK), float)
         for pan in LOOK_PANS:
-            q = LOOK.copy()
+            q = look.copy()
             q[0] = pan
             self.sk.move(q, settle=10)
             img, cam = self.r.capture("wrist")
@@ -86,13 +87,14 @@ class Agent:
     def sense(self):
         """Correct the belief with what the camera shows. Returns True if it had to change."""
         det, old = self.look(), self.belief
+        same_spot = float(getattr(self.r, "c", {}).get("same_spot", SAME_SPOT))
         new = Belief(xy=dict(old.xy), yaw=dict(old.yaw))
         moved = []
         for t in old.towers:
             t = list(t)
             while t:
                 top = t[-1]
-                if top in det and np.linalg.norm(det[top].xy(len(t)) - old.xy[t[0]]) < SAME_SPOT:
+                if top in det and np.linalg.norm(det[top].xy(len(t)) - old.xy[t[0]]) < same_spot:
                     break
                 moved.append(t.pop())            # not where it should be
             if t:
@@ -103,7 +105,7 @@ class Agent:
                 raise RuntimeError(f"lost {b}: it is not visible from above")
             d = det[b]
             for t in sorted(new.towers, key=len, reverse=True):
-                if len(t) < B.MAX_H and np.linalg.norm(d.xy(len(t) + 1) - new.xy[t[0]]) < SAME_SPOT:
+                if len(t) < B.MAX_H and np.linalg.norm(d.xy(len(t) + 1) - new.xy[t[0]]) < same_spot:
                     t.append(b)
                     break
             else:
@@ -123,7 +125,10 @@ class Agent:
     def candidates(self, levels=B.MAX_H):
         """Grid points where the arm can place at levels 1..levels. Computed once."""
         if self._candidates is None:
-            self._candidates = {c: self._height(c) for c in grid()}
+            r_min = float(getattr(self.r, "c", {}).get("slot_r_min", 0.0))
+            r_max = float(getattr(self.r, "c", {}).get("slot_r_max", 1.0))
+            pts = [c for c in grid() if r_min <= np.hypot(c[0] - 0.0388, c[1]) <= r_max]
+            self._candidates = {c: self._height(c) for c in pts}
         return [c for c, h in self._candidates.items() if h >= levels]
 
     def _height(self, xy, any_yaw=False):

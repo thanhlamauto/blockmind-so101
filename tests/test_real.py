@@ -83,3 +83,35 @@ def test_printed_board_is_found(tmp_path):
     g = np.array([(40 + s * (i + 1), 40 + s * (j + 1)) for j in range(ROWS) for i in range(COLS)], float) - 0.5
     t = cv2.perspectiveTransform(g[None], H)[0]
     assert min(np.abs(c - t).max(), np.abs(c - t[::-1]).max()) < 0.7
+
+
+def test_soft_park_on_close():
+    from so101_blocks.real.so101_robot import REST
+
+    # When live=True and _moved=True, close() parks softly at REST before disconnecting
+    sim, r = make()
+    disconnected = []
+    r.follower.disconnect = lambda: disconnected.append(True)
+    r.live = True
+    r.send(LOOK)  # forward/elevated pose; sets _moved=True
+    r.close()
+    assert disconnected == [True]
+    np.testing.assert_allclose(r._cmd, REST, atol=1e-4)
+
+    # When _moved=False (e.g. read-only step 1), close() must NOT park or move
+    sim2, r2 = make()
+    disconnected2 = []
+    r2.follower.disconnect = lambda: disconnected2.append(True)
+    r2.live = True
+    q_init = r2._cmd.copy()
+    r2.close()
+    assert disconnected2 == [True]
+    np.testing.assert_allclose(r2._cmd, q_init, atol=1e-9)
+
+    # Starting from a relaxed pose below floor, lifting upward to TUCK via Skills.move is allowed
+    from so101_blocks.skills import TUCK, Skills
+    r3 = RealRobot([], config=dict(max_speed=1.5))
+    r3._cmd = REST + np.radians([0, 5, 10, 6, 0, 0])
+    assert r3._tip_z(r3._cmd) < r3.floor
+    Skills(r3, speed=0.8).move(TUCK)
+    assert r3._tip_z(r3._cmd) >= r3.floor

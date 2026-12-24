@@ -27,6 +27,7 @@ from ..sim import CTRL_DT, JOINTS
 
 GRIP_LO, GRIP_HI = -0.1745, 1.7453            # model angle at LeRobot 0 and 100
 TIPS = [np.array([-0.012, 0, -0.104]), np.array([0.018, 0, -0.104])]   # fingertips, gripper frame
+REST = np.radians([0.0, -90.0, 80.0, 65.0, 0.0, 0.0])  # folded back over base (~31 mm tip z, ~120 mm camera z)
 
 
 class SafetyError(RuntimeError):
@@ -46,18 +47,33 @@ class RealRobot:
         self.floor = c.get("floor", 0.002)
         self.k = Kinematics()
         self.lo, self.hi = self.k.lo + 0.02, self.k.hi - 0.02
+        for i, j in enumerate(JOINTS[:5]):
+            if j in c.get("max_lerobot_deg", {}):
+                lim = self.sign[i] * np.radians(float(c["max_lerobot_deg"][j])) + self.offset[i]
+                if self.sign[i] > 0:
+                    self.hi[i] = min(self.hi[i], lim)
+                else:
+                    self.lo[i] = max(self.lo[i], lim)
+            if j in c.get("min_lerobot_deg", {}):
+                lim = self.sign[i] * np.radians(float(c["min_lerobot_deg"][j])) + self.offset[i]
+                if self.sign[i] > 0:
+                    self.lo[i] = max(self.lo[i], lim)
+                else:
+                    self.hi[i] = min(self.hi[i], lim)
         self.cams, self.follower, self._next = {}, follower, None
         self.on_tick = None                                      # called as on_tick(measured, sent) at 50 Hz
         self.trim = np.zeros(6)
+        self._moved = False
         if live and follower is None:
             self.follower = self._connect()
         self._cmd = self._read() if self.follower else np.array([0, -0.8, 0.3, 1.6, 0, 0.6])
 
     def _connect(self):
         from lerobot.robots.so_follower import SO101Follower, SO101FollowerConfig
-        lag = self.c.get("max_lag_deg", 12.0)
+        lag = float(self.c.get("max_lag_deg", 12.0))
         f = SO101Follower(SO101FollowerConfig(port=self.c["port"], id=self.c["id"], use_degrees=True,
-                                              max_relative_target=lag))
+                                              max_relative_target=lag,
+                                              disable_torque_on_disconnect=not bool(self.c.get("keep_torque", False))))
         f.connect(calibrate=False)
         if not f.is_calibrated:
             f.disconnect()
@@ -84,22 +100,33 @@ class RealRobot:
     def joints(self):
         return self._read() if self.follower else self._cmd.copy()
 
+    def _tip_z(self, q) -> float:
+        p, R = self.k.fk(q)
+        o = self.k.d.xpos[self.k.bid]
+        return float(min((o + R @ t)[2] for t in TIPS))
+
     def check(self, q):
         if not np.all(np.isfinite(q)):
             raise SafetyError("command is not a number")
-        p, R = self.k.fk(q)
-        o = self.k.d.xpos[self.k.bid]
-        z = min((o + R @ t)[2] for t in TIPS)
+        z = self._tip_z(q)
         if z < self.floor:
             raise SafetyError(f"fingertips would be at z = {1000 * z:.0f} mm, below the {1000 * self.floor:.0f} mm floor")
 
     def send(self, q):
         """One 50 Hz tick. Slows down instead of jumping when the request is too far away."""
+        self._moved = True
         q = np.clip(q, self.lo, self.hi)
         step = self.max_speed * CTRL_DT * np.array([1, 1, 1, 1, 1.5, 2])
         while True:
-            self._cmd = self._cmd + np.clip(q - self._cmd, -step, step)
-            self.check(self._cmd)
+            z_prev = self._tip_z(self._cmd) if np.all(np.isfinite(self._cmd)) else self.floor
+            nxt = self._cmd + np.clip(q - self._cmd, -step, step)
+            if not np.all(np.isfinite(nxt)):
+                self.check(nxt)
+            else:
+                z_nxt = self._tip_z(nxt)
+                if z_nxt < self.floor and not (z_prev < self.floor and z_nxt >= z_prev):
+                    self.check(nxt)
+            self._cmd = nxt
             if self.follower:
                 measured = self._read()
                 self._trim(measured)
@@ -138,7 +165,35 @@ class RealRobot:
         img = self.stream("wrist").fresh()
         return img, Camera.wrist(self.joints(), self.c.get("camera"))
 
+    def park(self, speed: float = 0.35):
+        """Fold slowly back over the base before torque turns off, so the arm does not drop."""
+        def _move_to(goal):
+            q0 = self._cmd.copy()
+            goal = np.clip(np.asarray(goal, float), self.lo, self.hi)
+            n = max(2, int(np.ceil(np.abs(goal - q0).max() / speed / CTRL_DT * 1.5)))
+            for i in range(1, n + 1):
+                s = i / n
+                s = s * s * (3 - 2 * s)
+                self.send(q0 + s * (goal - q0))
+
+        prev_speed = self.max_speed
+        self.max_speed = min(prev_speed, speed)
+        try:
+            if self._cmd[1] > -0.5:
+                _move_to(np.array([self._cmd[0], -0.8, 0.3, 1.3, 0.0, 0.0]))
+            _move_to(REST.copy())
+            for _ in range(10):
+                self.send(REST.copy())
+            self.trim[:] = 0.0
+        finally:
+            self.max_speed = prev_speed
+
     def close(self):
+        try:
+            if self.live and self.follower and self._moved and self.c.get("soft_park", True):
+                self.park()
+        except Exception:
+            pass
         for c in self.cams.values():
             c.close()
         if self.live and self.follower:

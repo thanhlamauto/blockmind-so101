@@ -12,6 +12,7 @@ Real arm, moving:
 """
 import argparse
 import sys
+import time
 from pathlib import Path
 
 import numpy as np
@@ -38,6 +39,8 @@ def main():
     ap.add_argument("--config", default="robot.json")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--disturb", action="store_true", help="simulation: someone moves a cube after the first move")
+    ap.add_argument("--pause-after-move", type=float, default=0.0,
+                    help="real arm: pause N seconds after the first move so a person can move a bar")
     ap.add_argument("--video")
     a = ap.parse_args()
     cubes = a.cubes or sorted({c for t in a.goal + a.stack for c in t})
@@ -59,7 +62,12 @@ def main():
         try:
             agent = Agent(robot, algorithm=a.algorithm, verbose=True)
             agent.sk.speed = 0.8
-            print("goal reached" if agent.run(a.goal, a.stack) else "goal NOT reached", agent.stats)
+            def hook(n):
+                if n == 1:
+                    print(f"  >> MOVE A BAR NOW ({a.pause_after_move:.0f}s)...", flush=True)
+                    time.sleep(a.pause_after_move)
+                    print("  >> resuming scan", flush=True)
+            print("goal reached" if agent.run(a.goal, a.stack, after_move=hook if a.pause_after_move > 0 else None) else "goal NOT reached", agent.stats)
             agent.sk.move(agent.sk._tucked(0.0, 0.3))
         finally:
             robot.close()

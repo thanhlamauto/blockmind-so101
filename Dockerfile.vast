@@ -1,0 +1,27 @@
+FROM pytorch/pytorch:2.6.0-cuda12.4-cudnn9-runtime
+
+LABEL org.opencontainers.image.source="https://github.com/thanhlamauto/blockmind-so101"
+LABEL org.opencontainers.image.description="Pre-baked CUDA + MuJoCo EGL + LeRobot SmolVLA image for SO-101 Block Stacking"
+
+ENV DEBIAN_FRONTEND=noninteractive \
+    MUJOCO_GL=egl \
+    HF_HUB_ENABLE_HF_TRANSFER=1 \
+    PYTHONUNBUFFERED=1 \
+    TOKENIZERS_PARALLELISM=false
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      git curl ca-certificates ffmpeg \
+      libegl1 libgl1 libgles2-mesa libosmesa6-dev \
+      libglib2.0-0 libsm6 libxext6 libxrender1 \
+      openssh-client rsync tmux \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN pip install --no-cache-dir --extra-index-url https://download.pytorch.org/whl/cu124 \
+      "mujoco>=3.3" scipy opencv-python-headless imageio imageio-ffmpeg \
+      matplotlib pillow pytest "huggingface_hub[hf_transfer]" av \
+      "lerobot[dataset,smolvla]"
+
+RUN python3 -c "import torch, mujoco, lerobot, cv2, av; from lerobot.policies.smolvla.modeling_smolvla import SmolVLAPolicy; assert torch.version.cuda is not None, torch.__version__; print('BAKED OK:', torch.__version__, torch.version.cuda, lerobot.__version__, mujoco.__version__)"
+
+RUN mkdir -p /workspace /root/.cache/huggingface
+WORKDIR /workspace

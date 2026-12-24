@@ -48,7 +48,7 @@ def csp(ax):
         q = [x for x in r if x["method"] == m]
         line(ax, [x["slots"] for x in q], [x["median_assignments"] for x in q], col, lab, dy=dy)
     ax.axhline(20000, color=AXIS, lw=1, ls="--", zorder=1)
-    ax.set(yscale="log", xticks=[4, 6, 7, 8, 9], xlim=(3.8, 12.2), xlabel="slots to place", ylabel="assignments tried (median of 20, limit 20,000)")
+    ax.set(yscale="log", xticks=[4, 6, 7, 8, 9], xlim=(3.8, 12.2), xlabel="slots to place", ylabel="assignments tried\n(median of 20, cap 20k)")
     ax.set_title("Placing free slots: start with the hardest one", loc="left", fontsize=11)
 
 
@@ -128,6 +128,36 @@ def improve(ax):
     ax.set_title("Few demonstrations: rotate each one", loc="left", fontsize=11)
 
 
+def lowlevel_noise(ax):
+    """Head-to-head pose-noise stress test for all Step-6 controllers on the same 25 mm cube lift criterion."""
+    r, t = load("rl_stress.json"), load("rl_test.json")
+    ll = load("lowlevel_noise.json")
+    series = [
+        ("PPO + DR", "#029E73", "PPO + DR (RL)", 4),
+        ("PPO (fixed)", "#0173B2", "PPO fixed (RL)", -4),
+        ("il", "#DE8F05", "IL (50 rot. demos)", 0),
+        ("ik", "#4B5563", "IK + trajectories", 0),
+    ]
+    for key, col, nm, dy in series:
+        if key in ("PPO + DR", "PPO (fixed)"):
+            p = "lift_random_s0" if key == "PPO + DR" else "lift_none_s0"
+            q = [next(z for z in t if z["policy"] == p and z["test"] == "nominal") | {"value": 0.0}]
+            q += [z for z in r if z["policy"] == p and z["parameter"] == "noise"]
+            xs = [1000 * z["value"] for z in q]
+            ys = [100 * z["success"] / z["trials"] for z in q]
+            ci = [wilson(z["success"], z["trials"]) for z in q]
+            err = ([100 * c[0] for c in ci], [100 * c[1] for c in ci])
+        else:
+            q = sorted([z for z in ll if z["controller"] == key], key=lambda z: z["noise_m"])
+            xs = [1000 * z["noise_m"] for z in q]
+            ys = [100 * z["lift"] / z["trials"] for z in q]
+            err = ([100 * z["lift_ci95"][0] for z in q], [100 * z["lift_ci95"][1] for z in q])
+        line(ax, xs, ys, col, nm, err, dy=dy)
+    ax.set(ylim=(0, 104), xlim=(-1, 35), xticks=[0, 5, 10, 20],
+           xlabel="noise on cube position (mm)", ylabel="cube lifted ≥ 6 cm (%)")
+    ax.set_title("Low-level controllers under pose noise", loc="left", fontsize=11)
+
+
 def main():
     panels = (search, csp, agent, demos, improve, rl)
     fig, axs = plt.subplots(2, 3, figsize=(15, 8.4), dpi=130)
@@ -138,7 +168,7 @@ def main():
     fig.savefig("results/figures.png")
     out = Path("report/figures")
     out.mkdir(parents=True, exist_ok=True)
-    for p in (*panels, steps):
+    for p in (*panels, steps, lowlevel_noise):
         fig, ax = plt.subplots(figsize=(4.9, 3.4))
         p(ax)
         ax.set_title("", loc="left")                       # the report has captions
